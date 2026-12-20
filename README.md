@@ -30,6 +30,11 @@ Every built-in piece sits behind an interface, so your application can replace a
 
 ## Add it
 
+> **You need a database.** tsk-auth keeps users, sessions and tokens in your application's own database, so every
+> application needs a data source: PostgreSQL with `auth-adapter-jpa`, or MongoDB with `auth-adapter-mongo`. Without
+> one, the application doesn't start (from 2.0.1 on, it stops with a message that says what to add). See
+> [Setup notes and known issues](#setup-notes-and-known-issues).
+
 Releases are on Maven Central under the group ID `store.kulkarni.tsk`, so no local build is needed. Add the modules
 you need:
 
