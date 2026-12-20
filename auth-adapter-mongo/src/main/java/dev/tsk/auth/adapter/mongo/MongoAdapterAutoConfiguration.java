@@ -84,7 +84,7 @@ import org.springframework.data.mongodb.core.index.Index;
  * the Mongo store already registered, or it would fall through to the in-memory store.
  */
 @org.springframework.context.annotation.Import({MongoEmailOutboxConfiguration.class, MongoSubscriptionConfiguration.class,
-        MongoPaymentsConfiguration.class})
+        MongoPaymentsConfiguration.class, TskMongoCompatibilityConfiguration.class})
 @AutoConfiguration(
         after = DataMongoAutoConfiguration.class,
         beforeName = {"dev.tsk.auth.autoconfigure.AuthAutoConfiguration", "dev.tsk.email.autoconfigure.TskEmailAutoConfiguration"})
@@ -98,9 +98,10 @@ public class MongoAdapterAutoConfiguration {
 
     @Bean(name = SCHEMA_BEAN, initMethod = "initialize")
     @ConditionalOnMissingBean(name = SCHEMA_BEAN)
-    public MongoAuthSchemaInitializer tskAuthMongoSchema(MongoTemplate mongoTemplate, MongoAdapterProperties props, UserType userType) {
+    public MongoAuthSchemaInitializer tskAuthMongoSchema(MongoTemplate mongoTemplate, MongoAdapterProperties props, UserType userType,
+                                                         dev.tsk.auth.adapter.mongo.compat.TskMongoCompatibility compatibility) {
         return new MongoAuthSchemaInitializer(mongoTemplate, userType.type(),
-                props.isCreateIndexes(), props.isSeedBuiltInRoles());
+                props.isCreateIndexes(), props.isSeedBuiltInRoles(), compatibility);
     }
 
     // ── Users ─────────────────────────────────────────────────────────────────
@@ -126,8 +127,9 @@ public class MongoAdapterAutoConfiguration {
     @Bean
     @DependsOn(SCHEMA_BEAN)
     @ConditionalOnMissingBean(UserStore.class)
-    public UserStore mongoUserStore(MongoTemplate mongoTemplate, UserType userType, IdAssigner ids) {
-        return new GenericMongoUserStore(mongoTemplate, userType.type(), ids);
+    public UserStore mongoUserStore(MongoTemplate mongoTemplate, UserType userType, IdAssigner ids,
+                                    dev.tsk.auth.adapter.mongo.compat.TskMongoCompatibility compatibility) {
+        return new GenericMongoUserStore(mongoTemplate, userType.type(), ids, compatibility);
     }
 
     // ── Core auth stores ──────────────────────────────────────────────────────
@@ -279,8 +281,9 @@ public class MongoAdapterAutoConfiguration {
         @Bean
         @DependsOn(SCHEMA_BEAN)
         @ConditionalOnMissingBean(AuthStateStore.class)
-        public AuthStateStore mongoAuthStateStore(MongoTemplate mongoTemplate, ObjectMapper objectMapper) {
-            return new MongoAuthStateStore(mongoTemplate, objectMapper);
+        public AuthStateStore mongoAuthStateStore(MongoTemplate mongoTemplate, ObjectMapper objectMapper,
+                                                  dev.tsk.auth.adapter.mongo.compat.TskMongoCompatibility compatibility) {
+            return new MongoAuthStateStore(mongoTemplate, objectMapper, !compatibility.removesExpiredDocuments());
         }
     }
 }

@@ -63,13 +63,26 @@ class MigrationFilesTest {
         assertThat(seen).containsKeys("1", "5", "17", "21");
     }
 
+    /** One set of migrations for every database: nothing that only one database understands may creep back in. */
+    @Test
+    void migrationsUseOnlyPortableSql() throws Exception {
+        java.util.regex.Pattern vendorOnly = java.util.regex.Pattern.compile(
+                "TIMESTAMPTZ|JSONB|BYTEA|ON CONFLICT|::[a-z]|INDEX IF NOT EXISTS|ADD COLUMN IF NOT EXISTS|NOW\\(\\)"
+                        + "|(?m)^\\s*WHERE .* IS (NOT )?NULL;", java.util.regex.Pattern.CASE_INSENSITIVE);
+        for (Resource r : migrations()) {
+            String sql = new String(r.getInputStream().readAllBytes(), StandardCharsets.UTF_8)
+                    .replaceAll("(?m)--.*$", "");
+            assertThat(vendorOnly.matcher(sql).find()).as("vendor-only SQL in " + r.getFilename()).isFalse();
+        }
+    }
+
     @Test
     void theEmailAndUsernameUniquenessIsCaseInsensitive() throws Exception {
         for (Resource r : migrations()) {
             if (!r.getFilename().startsWith("V16__")) continue;
             String sql = new String(r.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            assertThat(sql).contains("UNIQUE INDEX IF NOT EXISTS uq_tau_email_lower").contains("LOWER(email)")
-                    .contains("UNIQUE INDEX IF NOT EXISTS uq_tau_username_lower").contains("LOWER(username)");
+            assertThat(sql).contains("UNIQUE INDEX uq_tau_email_lower").contains("${tsk_lower_open}email${tsk_lower_close}")
+                    .contains("UNIQUE INDEX uq_tau_username_lower").contains("${tsk_lower_open}username${tsk_lower_close}");
             return;
         }
         throw new AssertionError("V16 migration not found");
@@ -81,7 +94,8 @@ class MigrationFilesTest {
             String name = r.getFilename();
             if (name.startsWith("V14__") || name.startsWith("V15__") || name.startsWith("V21__")) {
                 String sql = new String(r.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-                assertThat(sql).as(name).containsAnyOf("IF NOT EXISTS");
+                // Tables keep IF NOT EXISTS; columns and indexes cannot, because MySQL has no such form for them.
+                assertThat(sql.replace("CREATE TABLE IF NOT EXISTS", "")).as(name).doesNotContain("CREATE TABLE");
             }
         }
     }

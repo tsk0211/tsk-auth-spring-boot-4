@@ -11,13 +11,12 @@ CREATE TABLE IF NOT EXISTS auth_notifications (
     event_id    VARCHAR(100) NOT NULL UNIQUE,    -- idempotency dedup key
     user_id     VARCHAR(100),                    -- NULL = platform-level notification
     event_type  VARCHAR(100) NOT NULL,
-    message     TEXT         NOT NULL,
-    metadata    TEXT,                            -- JSON blob (portable, avoids jsonb)
-    read        BOOLEAN      NOT NULL DEFAULT FALSE,
-    created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    message     ${tsk_text}         NOT NULL,
+    metadata    ${tsk_text},                            -- JSON blob (portable, avoids jsonb)
+    is_read     BOOLEAN      NOT NULL DEFAULT FALSE,
+    created_at  ${tsk_timestamp}  NOT NULL DEFAULT ${tsk_now}
 );
 
-CREATE INDEX IF NOT EXISTS idx_notif_user_id  ON auth_notifications (user_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_notif_event_id ON auth_notifications (event_id);
-CREATE INDEX IF NOT EXISTS idx_notif_platform ON auth_notifications (created_at DESC)
-    WHERE user_id IS NULL;
+CREATE INDEX idx_notif_user_id  ON auth_notifications (user_id, created_at DESC);
+CREATE INDEX idx_notif_event_id ON auth_notifications (event_id);
+CREATE INDEX idx_notif_platform ON auth_notifications (user_id, created_at DESC);

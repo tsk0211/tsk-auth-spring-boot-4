@@ -24,30 +24,30 @@ CREATE TABLE IF NOT EXISTS tsk_payment (
     status              VARCHAR(20)   NOT NULL,
     checkout_url        VARCHAR(1000),
     qr_image_url        VARCHAR(1000),
-    expires_at          TIMESTAMPTZ,
-    created_at          TIMESTAMPTZ   NOT NULL,
-    updated_at          TIMESTAMPTZ   NOT NULL,
+    expires_at          ${tsk_timestamp},
+    created_at          ${tsk_timestamp}   NOT NULL,
+    updated_at          ${tsk_timestamp}   NOT NULL,
     failure_reason      VARCHAR(200),
     granted             BOOLEAN       NOT NULL DEFAULT FALSE,
-    attributes          TEXT
+    attributes          ${tsk_text}
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_tsk_payment_order   ON tsk_payment (provider, provider_order_id);
-CREATE INDEX        IF NOT EXISTS idx_tsk_payment_gateway ON tsk_payment (provider, provider_payment_id);
-CREATE INDEX        IF NOT EXISTS idx_tsk_payment_buyer   ON tsk_payment (buyer_id, created_at);
-CREATE INDEX        IF NOT EXISTS idx_tsk_payment_status  ON tsk_payment (status, expires_at);
+CREATE UNIQUE INDEX idx_tsk_payment_order   ON tsk_payment (provider, provider_order_id);
+CREATE INDEX idx_tsk_payment_gateway ON tsk_payment (provider, provider_payment_id);
+CREATE INDEX idx_tsk_payment_buyer   ON tsk_payment (buyer_id, created_at);
+CREATE INDEX idx_tsk_payment_status  ON tsk_payment (status, expires_at);
 
 CREATE TABLE IF NOT EXISTS tsk_payment_webhook_event (
     id         VARCHAR(300) PRIMARY KEY,
     version    BIGINT       NOT NULL DEFAULT 0,
     state      VARCHAR(12)  NOT NULL,
     error      VARCHAR(200),
-    updated_at TIMESTAMPTZ  NOT NULL
+    updated_at ${tsk_timestamp}  NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS tsk_payment_setting (
     setting_key   VARCHAR(120) PRIMARY KEY,
     setting_value VARCHAR(500),
     updated_by    VARCHAR(200),
-    updated_at    TIMESTAMPTZ  NOT NULL
+    updated_at    ${tsk_timestamp}  NOT NULL
 );

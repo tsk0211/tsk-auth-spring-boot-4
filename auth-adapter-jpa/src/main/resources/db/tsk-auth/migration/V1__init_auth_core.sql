@@ -5,36 +5,35 @@
 -- ── Credentials ───────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS user_credentials (
     user_id                VARCHAR(100) PRIMARY KEY,
-    password_hash          TEXT,
-    pin_hash               TEXT,
-    totp_secret            TEXT,
-    backup_codes           TEXT,
-    reset_token_hash       TEXT        NULL,
-    reset_token_expires_at TIMESTAMPTZ NULL,
+    password_hash          ${tsk_text},
+    pin_hash               ${tsk_text},
+    totp_secret            ${tsk_text},
+    backup_codes           ${tsk_text},
+    reset_token_hash       VARCHAR(255)       NULL,
+    reset_token_expires_at ${tsk_timestamp} NULL,
     reset_token_used       BOOLEAN     NOT NULL DEFAULT FALSE,
-    updated_at             TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    updated_at             ${tsk_timestamp} NOT NULL DEFAULT ${tsk_now}
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_user_credentials_reset_token_hash
-    ON user_credentials (reset_token_hash)
-    WHERE reset_token_hash IS NOT NULL;
+CREATE UNIQUE INDEX idx_user_credentials_reset_token_hash
+    ON user_credentials (reset_token_hash);
 
 -- ── Sessions ──────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS auth_sessions (
     id             VARCHAR(100) PRIMARY KEY,
     user_id        VARCHAR(100) NOT NULL,
-    expires_at     TIMESTAMPTZ  NOT NULL,
+    expires_at     ${tsk_timestamp}  NOT NULL,
     revoked        BOOLEAN      NOT NULL DEFAULT FALSE,
-    device_info    TEXT,
+    device_info    ${tsk_text},
     ip_address     VARCHAR(45),
-    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    rotated_at     TIMESTAMPTZ,
-    last_active_at TIMESTAMPTZ,
-    geolocation_data TEXT
+    created_at     ${tsk_timestamp}  NOT NULL DEFAULT ${tsk_now},
+    rotated_at     ${tsk_timestamp},
+    last_active_at ${tsk_timestamp},
+    geolocation_data ${tsk_text}
 );
 
-CREATE INDEX IF NOT EXISTS idx_as_user_id         ON auth_sessions (user_id);
-CREATE INDEX IF NOT EXISTS idx_as_expires_revoked ON auth_sessions (expires_at, revoked);
+CREATE INDEX idx_as_user_id         ON auth_sessions (user_id);
+CREATE INDEX idx_as_expires_revoked ON auth_sessions (expires_at, revoked);
 
 -- ── Default user table (used when no custom user entity is configured) ─────────
 CREATE TABLE IF NOT EXISTS tsk_auth_users (
@@ -51,10 +50,10 @@ CREATE TABLE IF NOT EXISTS tsk_auth_users (
     mfa_type       VARCHAR(20)  NULL,
     deleted        BOOLEAN      NOT NULL DEFAULT FALSE,
     name           VARCHAR(200),
-    avatar         TEXT,
-    last_login_at  TIMESTAMPTZ,
-    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    updated_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    avatar         ${tsk_text},
+    last_login_at  ${tsk_timestamp},
+    created_at     ${tsk_timestamp}  NOT NULL DEFAULT ${tsk_now},
+    updated_at     ${tsk_timestamp}  NOT NULL DEFAULT ${tsk_now},
     CONSTRAINT uq_tau_email    UNIQUE (email),
     CONSTRAINT uq_tau_username UNIQUE (username),
     -- provider_id is NULL for every local/credential account; Postgres UNIQUE constraints treat
@@ -68,28 +67,28 @@ CREATE TABLE IF NOT EXISTS api_keys (
     user_id        VARCHAR(100) NOT NULL,
     name           VARCHAR(100) NOT NULL,
     display_prefix VARCHAR(20),
-    hashed_key     TEXT         NOT NULL UNIQUE,
+    hashed_key     VARCHAR(255) NOT NULL UNIQUE,
     scopes         JSON,
-    expires_at     TIMESTAMPTZ,
-    last_used_at   TIMESTAMPTZ,
-    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    expires_at     ${tsk_timestamp},
+    last_used_at   ${tsk_timestamp},
+    created_at     ${tsk_timestamp}  NOT NULL DEFAULT ${tsk_now},
     revoked        BOOLEAN      NOT NULL DEFAULT FALSE
 );
 
-CREATE INDEX IF NOT EXISTS idx_ak_user_id    ON api_keys (user_id);
-CREATE INDEX IF NOT EXISTS idx_ak_hashed_key ON api_keys (hashed_key);
+CREATE INDEX idx_ak_user_id    ON api_keys (user_id);
+CREATE INDEX idx_ak_hashed_key ON api_keys (hashed_key);
 
 CREATE TABLE IF NOT EXISTS oauth2_clients (
     id            VARCHAR(100) PRIMARY KEY,
     client_id     VARCHAR(100) NOT NULL UNIQUE,
-    hashed_secret TEXT         NOT NULL,
+    hashed_secret ${tsk_text}         NOT NULL,
     name          VARCHAR(100) NOT NULL,
     scopes        JSON,
     active        BOOLEAN      NOT NULL DEFAULT TRUE,
-    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    created_at    ${tsk_timestamp}  NOT NULL DEFAULT ${tsk_now}
 );
 
-CREATE INDEX IF NOT EXISTS idx_oc_client_id ON oauth2_clients (client_id);
+CREATE INDEX idx_oc_client_id ON oauth2_clients (client_id);
 
 -- ── Signing keys (RSA/AES key rotation) ──────────────────────────────────────
 CREATE TABLE IF NOT EXISTS auth_signing_keys (
@@ -97,22 +96,22 @@ CREATE TABLE IF NOT EXISTS auth_signing_keys (
     key_type               VARCHAR(10)  NOT NULL,
     status                 VARCHAR(10)  NOT NULL,
     algorithm              VARCHAR(10)  NOT NULL,
-    encrypted_key_material TEXT         NOT NULL,
-    public_key_pem         TEXT,
-    created_at             TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    expires_at             TIMESTAMPTZ
+    encrypted_key_material ${tsk_text}         NOT NULL,
+    public_key_pem         ${tsk_text},
+    created_at             ${tsk_timestamp}  NOT NULL DEFAULT ${tsk_now},
+    expires_at             ${tsk_timestamp}
 );
 
-CREATE INDEX IF NOT EXISTS idx_ask_type_status ON auth_signing_keys (key_type, status);
+CREATE INDEX idx_ask_type_status ON auth_signing_keys (key_type, status);
 
 -- ── Ephemeral auth state (multi-step flows, lazy TTL expiry) ──────────────────
 CREATE TABLE IF NOT EXISTS auth_state (
-    key        VARCHAR(255) PRIMARY KEY,
-    value      TEXT         NOT NULL,
-    expires_at TIMESTAMPTZ  NOT NULL
+    state_key   VARCHAR(255) PRIMARY KEY,
+    state_value ${tsk_text}         NOT NULL,
+    expires_at ${tsk_timestamp}  NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_auth_state_expires ON auth_state (expires_at);
+CREATE INDEX idx_auth_state_expires ON auth_state (expires_at);
 
 -- ── RBAC + ReBAC + ABAC policy engine schema ──────────────────────────────────
 --   tsk_auth_role                  — flat, independent role names (no rank column)
@@ -149,7 +148,7 @@ CREATE TABLE IF NOT EXISTS tsk_auth_relationship (
     resource_type VARCHAR(64)  NOT NULL,
     resource_id   VARCHAR(100) NOT NULL,
     role          VARCHAR(64)  NOT NULL REFERENCES tsk_auth_role(name),
-    granted_at    TIMESTAMP    NOT NULL,
+    granted_at    ${tsk_timestamp}    NOT NULL,
     granted_by    VARCHAR(100),
     -- effect: ALLOW (default) or DENY. An applicable DENY assignment always overrides an
     -- applicable ALLOW for the same permission, regardless of evaluation order — see
@@ -161,9 +160,9 @@ CREATE TABLE IF NOT EXISTS tsk_auth_relationship (
     status        VARCHAR(8)   NOT NULL DEFAULT 'ACTIVE'
 );
 
-CREATE INDEX IF NOT EXISTS idx_tar_subject        ON tsk_auth_relationship (subject_type, subject_id);
-CREATE INDEX IF NOT EXISTS idx_tar_resource       ON tsk_auth_relationship (resource_type, resource_id);
-CREATE INDEX IF NOT EXISTS idx_tar_subject_status ON tsk_auth_relationship (subject_type, subject_id, status);
+CREATE INDEX idx_tar_subject        ON tsk_auth_relationship (subject_type, subject_id);
+CREATE INDEX idx_tar_resource       ON tsk_auth_relationship (resource_type, resource_id);
+CREATE INDEX idx_tar_subject_status ON tsk_auth_relationship (subject_type, subject_id, status);
 
 CREATE TABLE IF NOT EXISTS tsk_auth_policy (
     id             VARCHAR(64)  NOT NULL PRIMARY KEY,
@@ -180,13 +179,13 @@ CREATE TABLE IF NOT EXISTS tsk_auth_policy (
     policy_key     VARCHAR(64)  NOT NULL,
     version        INT          NOT NULL DEFAULT 1,
     status         VARCHAR(12)  NOT NULL DEFAULT 'ACTIVE',
-    created_at     TIMESTAMP    NOT NULL DEFAULT NOW(),
-    activated_at   TIMESTAMP,
+    created_at     ${tsk_timestamp}    NOT NULL DEFAULT ${tsk_now},
+    activated_at   ${tsk_timestamp},
     activated_by   VARCHAR(100),
     FOREIGN KEY (resource, action) REFERENCES tsk_auth_permission(resource, action)
 );
 
-CREATE INDEX IF NOT EXISTS idx_tap_policy_key_status ON tsk_auth_policy (policy_key, status);
+CREATE INDEX idx_tap_policy_key_status ON tsk_auth_policy (policy_key, status);
 
 CREATE TABLE IF NOT EXISTS tsk_auth_policy_version_audit (
     id          VARCHAR(64)  NOT NULL PRIMARY KEY,
@@ -194,11 +193,11 @@ CREATE TABLE IF NOT EXISTS tsk_auth_policy_version_audit (
     policy_key  VARCHAR(64)  NOT NULL,
     from_status VARCHAR(12),
     to_status   VARCHAR(12)  NOT NULL,
-    changed_at  TIMESTAMP    NOT NULL,
+    changed_at  ${tsk_timestamp}    NOT NULL,
     changed_by  VARCHAR(100)
 );
 
-CREATE INDEX IF NOT EXISTS idx_tapva_policy_key ON tsk_auth_policy_version_audit (policy_key);
+CREATE INDEX idx_tapva_policy_key ON tsk_auth_policy_version_audit (policy_key);
 
 -- ── Seed the built-in role/permission vocabulary ──
 -- These four roles are a starting point, not a fixed set: consuming apps are expected to define

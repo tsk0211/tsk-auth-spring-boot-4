@@ -59,8 +59,8 @@ class TskStorageFailureAnalyzerTest {
     void asksForTheDataSourceUrlWhenTheJpaAdapterIsPresent() {
         Exception failure = new RuntimeException(new DataSourceBeanCreationException("'url' attribute is not specified"));
         FailureAnalysis a = with(TskStorageFailureAnalyzer.JPA_ADAPTER).analyze(failure);
-        assertThat(a.getDescription()).contains("PostgreSQL", "'url' attribute is not specified");
-        assertThat(a.getAction()).contains("spring.datasource.url", "org.postgresql:postgresql");
+        assertThat(a.getDescription()).contains("auth-adapter-jpa", "'url' attribute is not specified");
+        assertThat(a.getAction()).contains("spring.datasource.url", "JDBC driver", "mysql-connector-j");
     }
 
     @Test
@@ -68,14 +68,49 @@ class TskStorageFailureAnalyzerTest {
         assertThat(with().analyze(new DataSourceBeanCreationException("x"))).isNull();
     }
 
+    /** Stands in for Flyway's FlywayException, matched by simple name. */
+    static class FlywayException extends RuntimeException {
+        FlywayException(String message) {
+            super(message);
+        }
+    }
+
     @Test
-    void asksForPostgresWhenTheJpaAdapterRunsOnH2() {
-        Exception failure = new RuntimeException(new org.h2.jdbc.JdbcSQLNonTransientException(
-                "Unknown data type: \"TIMESTAMPTZ\"", "sql", "42S22", 0, null, ""));
+    void asksForTheFlywayModuleWhenTheDatabaseIsUnsupported() {
+        Exception failure = new RuntimeException(new FlywayException("Unsupported Database: Firebird 5.0"));
         FailureAnalysis a = with(TskStorageFailureAnalyzer.JPA_ADAPTER).analyze(failure);
-        assertThat(a.getDescription()).contains("needs PostgreSQL", "H2", "TIMESTAMPTZ");
-        assertThat(a.getAction()).contains("jdbc:postgresql", "test scope");
+        assertThat(a.getDescription()).contains("Flyway", "Firebird");
+        assertThat(a.getAction()).contains("flyway-database-", "tsk.auth.jpa.schema.placeholders");
+        assertThat(with(TskStorageFailureAnalyzer.JPA_ADAPTER).analyze(new FlywayException("No database found to handle jdbc:x")))
+                .isNotNull();
+        assertThat(with(TskStorageFailureAnalyzer.JPA_ADAPTER).analyze(new FlywayException("Validate failed"))).isNull();
+        assertThat(with(TskStorageFailureAnalyzer.JPA_ADAPTER).analyze(new FlywayException(null))).isNull();
         assertThat(with().analyze(failure)).isNull();
+    }
+
+    /** Stands in for the Mongo driver's MongoCommandException, matched by simple name. */
+    static class MongoCommandException extends RuntimeException {
+        MongoCommandException(String message) {
+            super(message);
+        }
+    }
+
+    @Test
+    void suggestsBasicCompatibilityForMongoCompatibleDatabases() {
+        for (String option : new String[]{"collation", "partialFilterExpression", "expireAfterSeconds"}) {
+            Exception failure = new RuntimeException(new MongoCommandException(
+                    "Command failed with error 238 (NotImplemented): 'Index option \"" + option + "\" is not implemented yet'"));
+            FailureAnalysis a = with(TskStorageFailureAnalyzer.MONGO_ADAPTER).analyze(failure);
+            assertThat(a.getDescription()).contains(option);
+            assertThat(a.getAction()).contains("tsk.auth.adapter.mongo.compatibility=basic");
+            assertThat(with().analyze(failure)).isNull();
+        }
+        assertThat(with(TskStorageFailureAnalyzer.MONGO_ADAPTER).analyze(new MongoCommandException("collation is not supported")))
+                .isNotNull();
+        assertThat(with(TskStorageFailureAnalyzer.MONGO_ADAPTER).analyze(new MongoCommandException("duplicate key"))).isNull();
+        assertThat(with(TskStorageFailureAnalyzer.MONGO_ADAPTER).analyze(new MongoCommandException("not implemented: $foo")))
+                .isNull();
+        assertThat(with(TskStorageFailureAnalyzer.MONGO_ADAPTER).analyze(new MongoCommandException(null))).isNull();
     }
 
     @Test

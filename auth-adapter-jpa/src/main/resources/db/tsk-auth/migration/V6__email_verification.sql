@@ -13,12 +13,12 @@ CREATE TABLE IF NOT EXISTS tsk_auth_email_verification (
     purpose         VARCHAR(40)  NOT NULL,
     token_hash      VARCHAR(64)  UNIQUE,
     code_hash       VARCHAR(64),
-    created_at      TIMESTAMPTZ  NOT NULL,
-    expires_at      TIMESTAMPTZ  NOT NULL,
-    code_expires_at TIMESTAMPTZ,
+    created_at      ${tsk_timestamp}  NOT NULL,
+    expires_at      ${tsk_timestamp}  NOT NULL,
+    code_expires_at ${tsk_timestamp},
     attempts        INT          NOT NULL DEFAULT 0,
-    consumed_at     TIMESTAMPTZ
+    consumed_at     ${tsk_timestamp}
 );
 
-CREATE INDEX IF NOT EXISTS idx_tsk_auth_ev_user    ON tsk_auth_email_verification (user_id, purpose, consumed_at);
-CREATE INDEX IF NOT EXISTS idx_tsk_auth_ev_expires ON tsk_auth_email_verification (expires_at);
+CREATE INDEX idx_tsk_auth_ev_user    ON tsk_auth_email_verification (user_id, purpose, consumed_at);
+CREATE INDEX idx_tsk_auth_ev_expires ON tsk_auth_email_verification (expires_at);

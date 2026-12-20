@@ -7,16 +7,15 @@ CREATE TABLE IF NOT EXISTS tsk_auth_user_identity (
     provider    VARCHAR(50)  NOT NULL,
     provider_id VARCHAR(200) NOT NULL,
     user_id     VARCHAR(100) NOT NULL,
-    linked_at   TIMESTAMPTZ  NOT NULL,
+    linked_at   ${tsk_timestamp}  NOT NULL,
     PRIMARY KEY (provider, provider_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_user_identity_user_id ON tsk_auth_user_identity (user_id);
+CREATE INDEX idx_user_identity_user_id ON tsk_auth_user_identity (user_id);
 
 -- Carry over what the old single slot held. Only the table tsk-auth itself creates is known here; an app with its own
 -- user table copies its (provider, provider_id) rows the same way.
 INSERT INTO tsk_auth_user_identity (provider, provider_id, user_id, linked_at)
-SELECT provider, provider_id, id, COALESCE(updated_at, NOW())
+SELECT provider, provider_id, id, COALESCE(updated_at, CURRENT_TIMESTAMP)
 FROM tsk_auth_users
-WHERE provider IS NOT NULL AND provider_id IS NOT NULL AND provider <> 'local'
-ON CONFLICT DO NOTHING;
+WHERE provider IS NOT NULL AND provider_id IS NOT NULL AND provider <> 'local';

@@ -13,9 +13,20 @@ Spring Boot 3.5.
 - The missing-owner startup error now names the environment variables that work
   (`TSK_AUTH_BOOTSTRAP_OWNER_EMAIL`, `TSK_AUTH_BOOTSTRAP_OWNER_PASSWORD`).
 - Clear startup errors for storage setup: no storage adapter, the JPA adapter without `spring.datasource.url` or
-  a driver, the JPA adapter on H2, and the Mongo adapter without a connection URI each stop startup with a message that says what to add
+  a driver, a database Flyway has no module for, a MongoDB-compatible database that needs the basic mode, and the
+  Mongo adapter without a connection URI each stop startup with a message that says what to add
   (`TskStorageFailureAnalyzer`, `TskMongoSettingsCheck`; switch the Mongo check off with
   `tsk.auth.storage.settings-check.enabled=false`).
+- `auth-adapter-jpa` works on any SQL database: the migrations are one set of standard SQL, and the few column types
+  that differ are filled in per database (`TskSqlSchemaPlaceholders`, `tsk.auth.jpa.schema.placeholders.*`). Tested on
+  PostgreSQL, MySQL and H2. The adapter also brings Flyway's MySQL support.
+- `auth-adapter-mongo` works on MongoDB-compatible databases without collations, partial or TTL indexes with
+  `tsk.auth.adapter.mongo.compatibility: basic` (`TskMongoCompatibility`). Tested on MongoDB 7 and FerretDB 1.24.
+
+### Changed
+- Renamed columns that are reserved words in some databases: `auth_state.key`/`value` are now
+  `state_key`/`state_value`, and `auth_notifications.read` is now `is_read`. The migrations were rewritten, so a
+  database created by 2.0.0 should be recreated.
 - README and guide: setup notes and known issues, and the quick start installs from Maven Central.
 
 ## 2.0.0 (2026-12-20)

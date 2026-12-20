@@ -4,18 +4,18 @@ CREATE TABLE IF NOT EXISTS tsk_auth_audit_archive (
     archive_month           VARCHAR(7)    PRIMARY KEY,          -- YYYY-MM, UTC
     status                  VARCHAR(30)   NOT NULL,             -- IN_PROGRESS, ARCHIVED, DELETED_WITHOUT_BACKUP
     row_count               BIGINT,
-    first_occurred_at       TIMESTAMPTZ,                         -- the newest entry of the month
-    last_occurred_at        TIMESTAMPTZ,                         -- the oldest
+    first_occurred_at       ${tsk_timestamp},                         -- the newest entry of the month
+    last_occurred_at        ${tsk_timestamp},                         -- the oldest
     file_name               VARCHAR(255),
     location                VARCHAR(1000),
     file_sha256             VARCHAR(64),                         -- of the archive file; for DELETED_WITHOUT_BACKUP, of the deleted entries
     manifest_sha256         VARCHAR(64),
-    signature               TEXT,                                -- base64, over the manifest
+    signature               ${tsk_text},                                -- base64, over the manifest
     signing_key_id          VARCHAR(200),
     encryption_key_id       VARCHAR(200),
     previous_month          VARCHAR(7),
     previous_manifest_sha256 VARCHAR(64),
     rows_removed            BOOLEAN       NOT NULL DEFAULT FALSE,
-    created_at              TIMESTAMPTZ   NOT NULL,
-    updated_at              TIMESTAMPTZ   NOT NULL
+    created_at              ${tsk_timestamp}   NOT NULL,
+    updated_at              ${tsk_timestamp}   NOT NULL
 );

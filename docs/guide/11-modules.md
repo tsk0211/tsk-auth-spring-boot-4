@@ -17,7 +17,7 @@ least one login method; everything else is optional.
 
 | Module | What it does | Settings |
 |---|---|---|
-| `auth-adapter-jpa` | Stores everything in PostgreSQL. Creates its own tables with Flyway (add `flyway-core`). | `spring.datasource.*` |
+| `auth-adapter-jpa` | Stores everything in a SQL database. Creates its own tables with Flyway. | `spring.datasource.*`, `tsk.auth.jpa.schema.*` |
 | `auth-adapter-mongo` | The same ports on MongoDB. | `tsk.auth.adapter.mongo.*` |
 
 ## Login methods and second factors
@@ -56,7 +56,7 @@ least one login method; everything else is optional.
 
 | You want | Add |
 |---|---|
-| Password login in one app on PostgreSQL | starter, `auth-adapter-jpa`, `auth-provider-credential` |
+| Password login in one app on a SQL database | starter, `auth-adapter-jpa`, `auth-provider-credential` |
 | The same on MongoDB | starter, `auth-adapter-mongo`, `auth-provider-credential` |
 | Authenticator apps and passkeys | `auth-provider-totp`, `auth-provider-webauthn` |
 | Forgot password and email verification | `auth-mailer` |

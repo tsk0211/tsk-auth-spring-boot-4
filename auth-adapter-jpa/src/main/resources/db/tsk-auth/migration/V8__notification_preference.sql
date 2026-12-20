@@ -6,5 +6,5 @@
 CREATE TABLE IF NOT EXISTS tsk_auth_notification_preference (
     user_id            VARCHAR(100) PRIMARY KEY,
     email_min_severity VARCHAR(10)  NOT NULL,
-    updated_at         TIMESTAMPTZ  NOT NULL
+    updated_at         ${tsk_timestamp}  NOT NULL
 );

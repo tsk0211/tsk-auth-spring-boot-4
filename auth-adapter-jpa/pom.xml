@@ -70,6 +70,12 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
+        <!-- MySQL and MariaDB support for Flyway. Like the PostgreSQL module above, it is only used when the application's
+             database is one of these; another database needs its own org.flywaydb:flyway-database-* module. -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -9,13 +9,13 @@ CREATE TABLE IF NOT EXISTS tsk_auth_email_template (
     version       INT          NOT NULL,
     status        VARCHAR(12)  NOT NULL,
     subject       VARCHAR(500) NOT NULL,
-    html          TEXT,
-    body_text     TEXT,
+    html          ${tsk_text},
+    body_text     ${tsk_text},
     updated_by    VARCHAR(100),
-    updated_at    TIMESTAMPTZ  NOT NULL,
+    updated_at    ${tsk_timestamp}  NOT NULL,
     published_by  VARCHAR(100),
-    published_at  TIMESTAMPTZ,
+    published_at  ${tsk_timestamp},
     CONSTRAINT uq_tsk_auth_email_template UNIQUE (template_key, version)
 );
 
-CREATE INDEX IF NOT EXISTS idx_tsk_auth_email_template_status ON tsk_auth_email_template (template_key, status);
+CREATE INDEX idx_tsk_auth_email_template_status ON tsk_auth_email_template (template_key, status);

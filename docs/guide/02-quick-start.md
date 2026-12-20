@@ -2,12 +2,9 @@
 
 Goal: a Spring Boot app with working sign-up, login, a protected endpoint, refresh and logout. About 20 minutes.
 
-You need: **JDK 21**, **Maven 3.9+**, `curl`, and **Docker** (to run PostgreSQL in one command). You can use any
-PostgreSQL instead of Docker.
-
-> **Why not H2?** The auth tables use PostgreSQL column types (`TIMESTAMPTZ` and others). H2 refuses the schema, even
-> in its PostgreSQL compatibility mode. PostgreSQL is the tested database; MongoDB is supported through
-> `auth-adapter-mongo`.
+You need: **JDK 21**, **Maven 3.9+**, `curl`, and **Docker** (to run a database in one command). This page uses
+PostgreSQL; any SQL database works with `auth-adapter-jpa` (tested: PostgreSQL, MySQL, H2), and a MongoDB-compatible
+database works with `auth-adapter-mongo`.
 
 This quick start was run end to end against the current code (sign-up, login, protected call, refresh, logout).
 
@@ -230,7 +227,7 @@ Two behaviors to know now:
 | App will not start, message mentions `master-secret` | `TSK_MASTER_SECRET` is not exported in the shell that runs the app. |
 | App will not start, message mentions `bootstrap.owner` | `bootstrap.owner.email` and `password` are both required. |
 | Start works, but queries fail with "table not found" | `flyway-core` is missing from your dependencies. |
-| Start fails with `Unknown data type "TIMESTAMPTZ"` | You are using H2. Use PostgreSQL. |
+| Start fails with a Flyway "Unsupported Database" error | Add Flyway's module for your database (`flyway-database-<name>`). PostgreSQL, MySQL and H2 need nothing extra. |
 | Start fails with `Cannot load driver class: org.postgresql.Driver` while you configured another database | You started Java from a folder that contains an `application.properties` (Spring Boot reads it from the working directory). Run from a different folder or set `--spring.config.location`. |
 | Login, tokens or refresh suddenly fail with "Failed to decrypt key material — wrong master secret?" in the log | `TSK_MASTER_SECRET` differs from the one the database was created with. Use the same value every run (a fresh random value each run only works with an empty database). |
 | Refresh is refused (401 or 403) | The `X-XSRF-TOKEN` header is missing or does not match the `XSRF-TOKEN` cookie. |

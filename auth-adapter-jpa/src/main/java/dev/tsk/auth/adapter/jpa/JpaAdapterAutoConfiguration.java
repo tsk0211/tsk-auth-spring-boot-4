@@ -46,6 +46,11 @@ import dev.tsk.auth.adapter.jpa.store.JpaRelationshipStore;
 import dev.tsk.auth.adapter.jpa.store.JpaRolePermissionStore;
 import jakarta.persistence.EntityManager;
 import org.flywaydb.core.Flyway;
+import dev.tsk.auth.adapter.jpa.schema.TskSqlSchemaPlaceholders;
+import dev.tsk.auth.adapter.jpa.schema.TskVendorSqlSchemaPlaceholders;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.core.env.Environment;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -57,6 +62,7 @@ import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfigur
 import org.springframework.context.annotation.Configuration;
 
 import javax.sql.DataSource;
+import java.util.Map;
 
 /**
  * Auto-configures JPA stores when:
@@ -223,12 +229,21 @@ public class JpaAdapterAutoConfiguration {
     @ConditionalOnClass(name = "org.flywaydb.core.Flyway")
     static class FlywayConfig {
 
+        /** Column types per database for the one set of SQL migrations; override values with tsk.auth.jpa.schema.placeholders.*. */
+        @Bean
+        @ConditionalOnMissingBean(TskSqlSchemaPlaceholders.class)
+        public TskSqlSchemaPlaceholders tskSqlSchemaPlaceholders(Environment environment) {
+            return new TskVendorSqlSchemaPlaceholders(Binder.get(environment)
+                    .bind("tsk.auth.jpa.schema.placeholders", Bindable.mapOf(String.class, String.class)).orElse(Map.of()));
+        }
+
         @Bean
         @ConditionalOnMissingBean(name = "tskAuthFlyway")
-        public Flyway tskAuthFlyway(DataSource dataSource) {
+        public Flyway tskAuthFlyway(DataSource dataSource, TskSqlSchemaPlaceholders placeholders) {
             Flyway flyway = Flyway.configure()
                     .dataSource(dataSource)
                     .locations("classpath:db/tsk-auth/migration")
+                    .placeholders(placeholders.placeholders(dataSource))
                     .table("flyway_schema_history_auth")
                     // Optional modules (audit, notifications) bring their own numbered migrations. One added to an application
                     // later has a lower number than ones already applied; without this Flyway would refuse to start.

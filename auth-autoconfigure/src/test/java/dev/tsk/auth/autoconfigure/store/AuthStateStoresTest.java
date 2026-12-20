@@ -41,7 +41,7 @@ class AuthStateStoresTest {
     private Optional<AuthState> readRow(JdbcAuthStateStore store, JdbcTemplate jdbc, String value, Instant expiresAt) throws Exception {
         ResultSet rs = mock(ResultSet.class);
         when(rs.getTimestamp("expires_at")).thenReturn(expiresAt == null ? null : Timestamp.from(expiresAt));
-        when(rs.getString("value")).thenReturn(value);
+        when(rs.getString("state_value")).thenReturn(value);
         when(jdbc.query(anyString(), any(RowMapper.class), eq("k"))).thenAnswer(i -> {
             RowMapper<Optional<AuthState>> mapper = i.getArgument(1);
             return List.of(mapper.mapRow(rs, 0));
@@ -72,8 +72,8 @@ class AuthStateStoresTest {
         assertThat(store.get("k")).isEmpty();
 
         store.delete("k");
-        verify(jdbc).update("DELETE FROM auth_state WHERE key = ?", "k");
-        when(jdbc.update(eq("DELETE FROM auth_state WHERE key = ?"), anyString())).thenThrow(new DataAccessResourceFailureException("down"));
+        verify(jdbc).update("DELETE FROM auth_state WHERE state_key = ?", "k");
+        when(jdbc.update(eq("DELETE FROM auth_state WHERE state_key = ?"), anyString())).thenThrow(new DataAccessResourceFailureException("down"));
         assertThatThrownBy(() -> store.put("k", state("u1"), Duration.ofMinutes(5)))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("Failed to write auth state to DB");
     }

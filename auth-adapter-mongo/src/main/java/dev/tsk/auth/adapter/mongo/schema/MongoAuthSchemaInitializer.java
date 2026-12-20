@@ -14,7 +14,6 @@ import dev.tsk.auth.adapter.mongo.entity.MongoRelationship;
 import dev.tsk.auth.adapter.mongo.entity.MongoRolePermission;
 import dev.tsk.auth.adapter.mongo.entity.MongoSigningKey;
 import dev.tsk.auth.adapter.mongo.entity.MongoUserCredential;
-import dev.tsk.auth.adapter.mongo.store.GenericMongoUserStore;
 import dev.tsk.auth.adapter.mongo.store.MongoRolePermissionStore;
 import dev.tsk.auth.core.authz.rbac.Permission;
 import org.bson.Document;
@@ -23,13 +22,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
-import org.springframework.data.mongodb.core.index.PartialIndexFilter;
-import org.springframework.data.mongodb.core.query.Criteria;
 
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * The Mongo equivalent of auth-adapter-jpa's Flyway migrations: creates the auth-owned indexes and
@@ -56,9 +52,17 @@ public class MongoAuthSchemaInitializer {
     private final Class<?> userClass;
     private final boolean createIndexes;
     private final boolean seedBuiltInRoles;
+    private final dev.tsk.auth.adapter.mongo.compat.TskMongoCompatibility compatibility;
 
     public MongoAuthSchemaInitializer(MongoTemplate mongo, Class<?> userClass,
                                       boolean createIndexes, boolean seedBuiltInRoles) {
+        this(mongo, userClass, createIndexes, seedBuiltInRoles,
+                new dev.tsk.auth.adapter.mongo.compat.TskFullMongoCompatibility());
+    }
+
+    public MongoAuthSchemaInitializer(MongoTemplate mongo, Class<?> userClass, boolean createIndexes,
+                                      boolean seedBuiltInRoles, dev.tsk.auth.adapter.mongo.compat.TskMongoCompatibility compatibility) {
+        this.compatibility            = java.util.Objects.requireNonNull(compatibility, "compatibility");
         this.mongo            = mongo;
         this.userClass        = userClass;
         this.createIndexes    = createIndexes;
@@ -77,15 +81,12 @@ public class MongoAuthSchemaInitializer {
     // ── Indexes ───────────────────────────────────────────────────────────────
 
     private void createIndexes() {
-        // Users: unique, case-insensitive email/username (matches GenericMongoUserStore's collation).
+        // Users: unique email/username, case-insensitive where the compatibility strategy allows (see TskMongoCompatibility).
         // username is optional per user, so its unique index is partial — documents without the
         // field are left out instead of colliding on "null".
         var users = mongo.indexOps(mongo.getCollectionName(userClass));
-        users.createIndex(new Index().on("email", Sort.Direction.ASC).unique()
-                .collation(GenericMongoUserStore.CASE_INSENSITIVE).named("uq_email"));
-        users.createIndex(new Index().on("username", Sort.Direction.ASC).unique()
-                .collation(GenericMongoUserStore.CASE_INSENSITIVE)
-                .partial(PartialIndexFilter.of(Criteria.where("username").exists(true))).named("uq_username"));
+        users.createIndex(compatibility.uniqueIndex("email").named("uq_email"));
+        users.createIndex(compatibility.skipMissing(compatibility.uniqueIndex("username"), "username").named("uq_username"));
 
         var audit = mongo.indexOps(dev.tsk.auth.adapter.mongo.entity.MongoAuditEvent.class);
         audit.createIndex(new Index().on("occurredAt", Sort.Direction.DESC).named("idx_audit_time"));
@@ -98,13 +99,12 @@ public class MongoAuthSchemaInitializer {
         audit.createIndex(new Index().on("action", Sort.Direction.ASC).on("occurredAt", Sort.Direction.DESC).named("idx_audit_action"));
 
         mongo.indexOps(MongoUserCredential.class).createIndex(
-                new Index().on("resetTokenHash", Sort.Direction.ASC).unique()
-                        .partial(PartialIndexFilter.of(Criteria.where("resetTokenHash").exists(true)))
+                compatibility.skipMissing(new Index().on("resetTokenHash", Sort.Direction.ASC).unique(), "resetTokenHash")
                         .named("uq_reset_token_hash"));
 
         var emailVerification = mongo.indexOps(MongoEmailVerificationToken.class);
-        emailVerification.createIndex(new Index().on("tokenHash", Sort.Direction.ASC).unique()
-                .partial(PartialIndexFilter.of(Criteria.where("tokenHash").exists(true))).named("uq_ev_token_hash"));
+        emailVerification.createIndex(compatibility.skipMissing(new Index().on("tokenHash", Sort.Direction.ASC).unique(), "tokenHash")
+                .named("uq_ev_token_hash"));
         emailVerification.createIndex(new Index().on("userId", Sort.Direction.ASC).on("purpose", Sort.Direction.ASC)
                 .on("consumedAt", Sort.Direction.ASC).named("idx_ev_user"));
         emailVerification.createIndex(new Index().on("expiresAt", Sort.Direction.ASC).named("idx_ev_expires"));
@@ -133,7 +133,7 @@ public class MongoAuthSchemaInitializer {
 
         // Expired auth-state documents are purged by Mongo itself (expireAfter 0s = at expiresAt).
         mongo.indexOps(MongoAuthState.class).createIndex(
-                new Index().on("expiresAt", Sort.Direction.ASC).expire(0, TimeUnit.SECONDS).named("ttl_auth_state"));
+                compatibility.expiringIndex("expiresAt").named("ttl_auth_state"));
 
         mongo.indexOps(MongoPermission.class).createIndex(
                 new Index().on("resource", Sort.Direction.ASC).on("action", Sort.Direction.ASC).unique().named("uq_permission"));

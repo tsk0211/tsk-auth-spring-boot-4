@@ -18,6 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 @DataJpaTest(properties = {
         "spring.flyway.enabled=true",
         "spring.flyway.locations=classpath:db/tsk-auth/migration",
+        // The values the adapter's TskVendorSqlSchemaPlaceholders picks for PostgreSQL.
+        "spring.flyway.placeholders.tsk_timestamp=TIMESTAMP WITH TIME ZONE",
+        "spring.flyway.placeholders.tsk_text=TEXT",
+        "spring.flyway.placeholders.tsk_now=CURRENT_TIMESTAMP",
+        "spring.flyway.placeholders.tsk_lower_open=LOWER(",
+        "spring.flyway.placeholders.tsk_lower_close=)",
         "spring.flyway.clean-disabled=false",
         "spring.jpa.hibernate.ddl-auto=validate"
 })

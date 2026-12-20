@@ -80,4 +80,26 @@ class AuthStateStoreTest extends AbstractMongoStoreTest {
         Document ttl = indexes.stream().filter(d -> "ttl_auth_state".equals(d.getString("name"))).findFirst().orElseThrow();
         assertEquals(0L, ((Number) ttl.get("expireAfterSeconds")).longValue());
     }
+
+    @Test
+    void removeExpiredDeletesOnlyExpiredState() {
+        store.put("old", state("old"), Duration.ofSeconds(-5));
+        store.put("new", state("new"), Duration.ofMinutes(5));
+        assertTrue(store.removeExpired() >= 1);
+        assertNull(mongo.findById("old", MongoAuthState.class));
+        assertTrue(store.get("new").isPresent());
+    }
+
+    @Test
+    void aStoreWithoutTtlSupportRemovesExpiredStateAsItWrites() {
+        ObjectMapper om = new ObjectMapper().findAndRegisterModules()
+                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        MongoAuthStateStore selfCleaning = new MongoAuthStateStore(mongo, om, true);
+        selfCleaning.put("stale", state("stale"), Duration.ofSeconds(-5));
+        for (int n = 1; n < MongoAuthStateStore.PURGE_EVERY; n++) {
+            selfCleaning.put("k" + (n % 3), state("k"), Duration.ofMinutes(5));
+        }
+        assertNull(mongo.findById("stale", MongoAuthState.class));
+    }
 }

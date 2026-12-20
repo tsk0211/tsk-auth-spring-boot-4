@@ -82,6 +82,6 @@ class AuthStateStoreCleanupTest {
         JdbcAuthStateStore store = new JdbcAuthStateStore(jdbc, mapper);
 
         for (int i = 0; i < JdbcAuthStateStore.PURGE_EVERY; i++) store.put("k" + i, state(), Duration.ofMinutes(5));
-        verify(jdbc, times(JdbcAuthStateStore.PURGE_EVERY)).update(eq("INSERT INTO auth_state (key, value, expires_at) VALUES (?, ?, ?)"), anyString(), anyString(), any());
+        verify(jdbc, times(JdbcAuthStateStore.PURGE_EVERY)).update(eq("INSERT INTO auth_state (state_key, state_value, expires_at) VALUES (?, ?, ?)"), anyString(), anyString(), any());
     }
 }

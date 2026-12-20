@@ -30,7 +30,7 @@ class TskMongoSettingsCheckTest {
         TskMongoSettingsCheck check = new TskMongoSettingsCheck(new MockEnvironment());
         assertThatThrownBy(check::check)
                 .isInstanceOf(TskStorageSetupException.class)
-                .hasMessageContaining("no MongoDB connection")
+                .hasMessageContaining("no MongoDB-compatible database connection")
                 .satisfies(e -> assertThat(((TskStorageSetupException) e).getAction()).contains("spring.data.mongodb.uri"));
     }
 

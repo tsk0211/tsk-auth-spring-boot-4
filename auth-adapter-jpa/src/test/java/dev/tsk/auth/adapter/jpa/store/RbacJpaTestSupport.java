@@ -31,17 +31,14 @@ abstract class RbacJpaTestSupport {
 
     @BeforeEach
     void migrateAndOpenEntityManager() {
-        // MODE=PostgreSQL: the real migrations target Postgres (TIMESTAMPTZ, etc.) — H2's
-        // PostgreSQL compatibility mode understands those types without changing the SQL files.
-        String jdbcUrl = "jdbc:h2:mem:tskauth_rbac_" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
+        // The real migrations, in H2's own mode, with the placeholder values the adapter's Flyway picks for H2.
+        String jdbcUrl = "jdbc:h2:mem:tskauth_rbac_" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
         log.info("[tsk-auth-test] RbacJpaTestSupport: running Flyway migrations against fresh H2 instance {}", jdbcUrl);
 
-        // migration-test: an H2-safe copy of the real V1 (TIMESTAMP instead of Postgres's
-        // TIMESTAMPTZ, etc.) — kept separate from the production classpath location so there's no
-        // ambiguity about which file Flyway resolves.
         Flyway flyway = Flyway.configure()
                 .dataSource(jdbcUrl, "sa", "")
-                .locations("classpath:db/tsk-auth/migration-test")
+                .locations("classpath:db/tsk-auth/migration")
+                .placeholders(dev.tsk.auth.adapter.jpa.schema.TskVendorSqlSchemaPlaceholders.H2_VALUES)
                 .table("flyway_schema_history_auth_test")
                 .load();
         flyway.migrate();

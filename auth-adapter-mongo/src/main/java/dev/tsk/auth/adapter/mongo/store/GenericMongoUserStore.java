@@ -6,6 +6,8 @@ import dev.tsk.auth.core.id.IdAssigner;
 import dev.tsk.auth.core.port.UserStore;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import dev.tsk.auth.adapter.mongo.compat.TskFullMongoCompatibility;
+import dev.tsk.auth.adapter.mongo.compat.TskMongoCompatibility;
 import org.springframework.data.mongodb.core.query.Collation;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -32,16 +34,23 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
  */
 public class GenericMongoUserStore implements UserStore {
 
-    /** Must match the collation of the unique email/username indexes. */
-    public static final Collation CASE_INSENSITIVE = Collation.of("en").strength(Collation.ComparisonLevel.secondary());
+    /** Must compatibility the collation of the unique email/username indexes. */
+    public static final Collation CASE_INSENSITIVE = TskFullMongoCompatibility.CASE_INSENSITIVE;
 
     private final MongoTemplate mongo;
     private final Class<? extends BaseUser> entityClass;
     private final String collection;
     private final IdAssigner ids;
+    private final TskMongoCompatibility compatibility;
 
     public GenericMongoUserStore(MongoTemplate mongo, Class<? extends BaseUser> entityClass,
                                  IdAssigner ids) {
+        this(mongo, entityClass, ids, new TskFullMongoCompatibility());
+    }
+
+    public GenericMongoUserStore(MongoTemplate mongo, Class<? extends BaseUser> entityClass,
+                                 IdAssigner ids, TskMongoCompatibility compatibility) {
+        this.compatibility       = java.util.Objects.requireNonNull(compatibility, "compatibility");
         this.mongo       = mongo;
         this.entityClass = entityClass;
         // Resolved once so reads and writes always hit the same collection, whether or not the
@@ -93,7 +102,7 @@ public class GenericMongoUserStore implements UserStore {
     @Override
     public Set<String> findExistingUsernames(Collection<String> usernames) {
         if (usernames == null || usernames.isEmpty()) return Set.of();
-        Query q = Query.query(where("username").in(usernames)).collation(CASE_INSENSITIVE);
+        Query q = compatibility.in("username", usernames);
         q.fields().include("username");
         Set<String> found = new HashSet<>();
         for (BaseUser u : mongo.find(q, entityClass, collection)) {
@@ -135,7 +144,7 @@ public class GenericMongoUserStore implements UserStore {
         return Optional.ofNullable(mongo.findOne(caseInsensitive(field, value), entityClass, collection));
     }
 
-    private static Query caseInsensitive(String field, String value) {
-        return Query.query(where(field).is(value)).collation(CASE_INSENSITIVE);
+    private Query caseInsensitive(String field, String value) {
+        return compatibility.equalTo(field, value);
     }
 }

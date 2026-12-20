@@ -47,11 +47,12 @@ Security) and add:
 ```
 
 ```xml
-<!-- the PostgreSQL driver (the JPA adapter brings Spring Data JPA and Flyway itself) -->
+<!-- your database's JDBC driver, here PostgreSQL (the JPA adapter brings Spring Data JPA and Flyway itself) -->
 <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
 ```
 
-The adapter creates its own tables with Flyway. H2 does not work (the schema uses PostgreSQL types).
+The adapter creates its own tables with Flyway, from one set of standard SQL. Any SQL database works; this example
+uses PostgreSQL. With MySQL, use `com.mysql:mysql-connector-j` and a `jdbc:mysql://` URL instead.
 
 **Start PostgreSQL:**
 

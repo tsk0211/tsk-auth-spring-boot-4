@@ -34,10 +34,14 @@ The defaults are meant to be safe. Most apps only set the few values marked **re
   off, so files in `db/migration` silently never run. Declare a bean with its own location and history table, make it
   `@DependsOn("tskAuthFlyway")`, and baseline at version `0`. The full recipe, and the reason for each part, is in
   [chapter 7](07-custom-user.md#3-run-your-migration-with-your-own-flyway-bean).
-- **PostgreSQL only.** The schema uses PostgreSQL types; H2 refuses it.
+- **Any SQL database.** The migrations are one set of standard SQL; the few column types that differ come from
+  `tsk.auth.jpa.schema.placeholders.*` or a `TskSqlSchemaPlaceholders` bean, with defaults for PostgreSQL, MySQL,
+  MariaDB and H2.
 - Users, sessions, signing keys, relationships and roles live in tables prefixed `tsk_auth_`. Your own user class can
   use its own table (see [Custom user fields](07-custom-user.md)).
-- MongoDB: use `auth-adapter-mongo` instead of the JPA adapter. Use one or the other.
+- MongoDB-compatible databases: use `auth-adapter-mongo` instead of the JPA adapter. Use one or the other. For a
+  database without collations, partial or TTL indexes (for example FerretDB), set
+  `tsk.auth.adapter.mongo.compatibility: basic`.
 
 ## Tokens and sessions
 

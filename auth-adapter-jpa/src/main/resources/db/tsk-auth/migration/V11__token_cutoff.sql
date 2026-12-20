@@ -4,5 +4,5 @@
 
 CREATE TABLE IF NOT EXISTS tsk_auth_token_cutoff (
     user_id       VARCHAR(100) PRIMARY KEY,
-    valid_after   TIMESTAMPTZ  NOT NULL
+    valid_after   ${tsk_timestamp}  NOT NULL
 );

@@ -5,5 +5,9 @@
 --
 -- If the table already holds two rows that differ only in case, this migration stops and names the index: merge or rename
 -- one of them and start again. A custom user table (your own @Entity) is yours: add the same two indexes to your own migration.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_tau_email_lower    ON tsk_auth_users (LOWER(email));
-CREATE UNIQUE INDEX IF NOT EXISTS uq_tau_username_lower ON tsk_auth_users (LOWER(username));
+--
+-- The expression around each column comes from the tsk_lower_open / tsk_lower_close placeholders, set per database by
+-- TskSqlSchemaPlaceholders: LOWER(...) on PostgreSQL, (LOWER(...)) on MySQL and MariaDB, the plain column where the database
+-- has no expression index (H2).
+CREATE UNIQUE INDEX uq_tau_email_lower    ON tsk_auth_users (${tsk_lower_open}email${tsk_lower_close});
+CREATE UNIQUE INDEX uq_tau_username_lower ON tsk_auth_users (${tsk_lower_open}username${tsk_lower_close});

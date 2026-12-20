@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS tsk_auth_factor (
     label        VARCHAR(100),
     data         JSON,
     counter      BIGINT,
-    created_at   TIMESTAMPTZ  NOT NULL,
-    last_used_at TIMESTAMPTZ
+    created_at   ${tsk_timestamp}  NOT NULL,
+    last_used_at ${tsk_timestamp}
 );
 
-CREATE INDEX IF NOT EXISTS idx_factor_user_id ON tsk_auth_factor (user_id);
+CREATE INDEX idx_factor_user_id ON tsk_auth_factor (user_id);

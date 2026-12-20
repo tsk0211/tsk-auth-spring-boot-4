@@ -35,7 +35,7 @@ flowchart TB
         more["auth-audit, auth-cache, auth-kafka-producer, auth-notifications, auth-subscription"]
     end
     subgraph store["Storage (pick one)"]
-        jpa["auth-adapter-jpa: PostgreSQL + Flyway"]
+        jpa["auth-adapter-jpa: SQL database + Flyway"]
         mongo["auth-adapter-mongo"]
     end
     yc --> aspect

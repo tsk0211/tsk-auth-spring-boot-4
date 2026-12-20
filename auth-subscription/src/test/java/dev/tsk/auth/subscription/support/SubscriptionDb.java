@@ -21,10 +21,13 @@ public final class SubscriptionDb {
 
     public SubscriptionDb() {
         dataSource = new DriverManagerDataSource(
-                "jdbc:h2:mem:subscription-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1;MODE=PostgreSQL", "sa", "");
-        // The migration is written for PostgreSQL; H2 spells TIMESTAMPTZ out.
+                "jdbc:h2:mem:subscription-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1", "sa", "");
+        // The migrations' placeholders, with the values the JPA adapter's Flyway uses for H2.
         String sql = (read("db/tsk-auth/migration/V22__subscription_store.sql") + "\n"
-                + read("db/tsk-auth/migration/V24__subscription_lifecycle.sql")).replace("TIMESTAMPTZ", "TIMESTAMP WITH TIME ZONE");
+                + read("db/tsk-auth/migration/V24__subscription_lifecycle.sql"))
+                .replace("${tsk_timestamp}", "TIMESTAMP WITH TIME ZONE")
+                .replace("${tsk_text}", "CHARACTER LARGE OBJECT")
+                .replace("${tsk_now}", "CURRENT_TIMESTAMP");
         new ResourceDatabasePopulator(new ByteArrayResource(sql.getBytes(StandardCharsets.UTF_8))).execute(dataSource);
         jdbc = new JdbcTemplate(dataSource);
         tx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));

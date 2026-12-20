@@ -42,7 +42,7 @@ public class TskMongoSettingsCheck implements TskStorageSettingsCheck, BeanFacto
                 .anyMatch(name -> StringUtils.hasText(environment.getProperty(name)));
         if (!configured) {
             throw new TskStorageSetupException(
-                    "tsk-auth uses MongoDB (auth-adapter-mongo is on the classpath), but no MongoDB connection is set.",
+                    "tsk-auth stores its data through auth-adapter-mongo, but no MongoDB-compatible database connection is set.",
                     "Set spring.data.mongodb.uri (Spring Boot 4: spring.mongodb.uri), for example "
                             + "mongodb://localhost:27017/myapp. To run without this check, set "
                             + "tsk.auth.storage.settings-check.enabled=false.");

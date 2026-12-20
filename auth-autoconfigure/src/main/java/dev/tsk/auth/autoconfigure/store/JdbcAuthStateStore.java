@@ -30,14 +30,14 @@ public class JdbcAuthStateStore implements AuthStateStore {
     private static final Logger log = LoggerFactory.getLogger(JdbcAuthStateStore.class);
 
     // DELETE + INSERT instead of UPSERT — portable across PostgreSQL, MySQL, and H2.
-    private static final String DELETE_KEY = "DELETE FROM auth_state WHERE key = ?";
+    private static final String DELETE_KEY = "DELETE FROM auth_state WHERE state_key = ?";
     private static final String INSERT     =
-            "INSERT INTO auth_state (key, value, expires_at) VALUES (?, ?, ?)";
+            "INSERT INTO auth_state (state_key, state_value, expires_at) VALUES (?, ?, ?)";
 
     private static final String SELECT =
-            "SELECT value, expires_at FROM auth_state WHERE key = ?";
+            "SELECT state_value, expires_at FROM auth_state WHERE state_key = ?";
 
-    private static final String DELETE =  "DELETE FROM auth_state WHERE key = ?";
+    private static final String DELETE =  "DELETE FROM auth_state WHERE state_key = ?";
     private static final String PURGE_EXPIRED = "DELETE FROM auth_state WHERE expires_at < ?";
     static final int PURGE_EVERY = 500;
 
@@ -84,7 +84,7 @@ public class JdbcAuthStateStore implements AuthStateStore {
                     return Optional.<AuthState>empty(); // expired row
                 }
                 try {
-                    return Optional.of(objectMapper.readValue(rs.getString("value"), AuthState.class));
+                    return Optional.of(objectMapper.readValue(rs.getString("state_value"), AuthState.class));
                 } catch (Exception e) {
                     log.warn("[tsk-auth] Failed to deserialize auth state from DB: {}", e.getMessage());
                     return Optional.<AuthState>empty();

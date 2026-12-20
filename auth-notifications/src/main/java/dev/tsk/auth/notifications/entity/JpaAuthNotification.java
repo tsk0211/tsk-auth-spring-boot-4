@@ -32,7 +32,7 @@ public class JpaAuthNotification {
     @Column(name = "severity", length = 10)
     private String severity;
 
-    @Column(name = "read", nullable = false)
+    @Column(name = "is_read", nullable = false)
     private boolean read = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)

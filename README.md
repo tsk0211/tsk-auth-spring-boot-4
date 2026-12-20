@@ -30,10 +30,12 @@ Every built-in piece sits behind an interface, so your application can replace a
 
 ## Add it
 
-> **You need a database.** tsk-auth keeps users, sessions and tokens in your application's own database, so every
-> application needs a data source: PostgreSQL with `auth-adapter-jpa`, or MongoDB with `auth-adapter-mongo`. Without
-> one, the application doesn't start (from 2.0.1 on, it stops with a message that says what to add). See
-> [Setup notes and known issues](#setup-notes-and-known-issues).
+> **You need a data source.** tsk-auth stores users, sessions and tokens in your application's database: a SQL
+> database through `auth-adapter-jpa`, or a MongoDB-compatible document database through `auth-adapter-mongo`. You can
+> also plug in your own store by implementing its interfaces. Without one, the application doesn't start (from 2.0.1
+> on, it stops with a message that says what to add). See [Setup notes and known issues](#setup-notes-and-known-issues).
+>
+> Tested with PostgreSQL 17, MySQL 8.4, H2 and MongoDB 7, and with FerretDB 1.24 in the Mongo adapter's basic mode.
 
 Releases are on Maven Central under the group ID `store.kulkarni.tsk`, so no local build is needed. Add the modules
 you need:
@@ -45,7 +47,7 @@ you need:
   <artifactId>auth-spring-boot-starter</artifactId>
   <version>2.0.1</version>
 </dependency>
-<!-- where users and sessions are stored (use auth-adapter-mongo for MongoDB) -->
+<!-- where users and sessions are stored: a SQL database (use auth-adapter-mongo for a document database) -->
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-adapter-jpa</artifactId>
@@ -59,7 +61,7 @@ you need:
 </dependency>
 ```
 
-The JPA adapter brings Spring Data JPA and Flyway with it; you add the PostgreSQL driver and a database. You also
+The JPA adapter brings Spring Data JPA and Flyway with it; you add your database's JDBC driver and its URL. You also
 need your own security chain for your own endpoints. Read [Setup notes and known issues](#setup-notes-and-known-issues)
 before your first run.
 
@@ -75,16 +77,27 @@ Found by importing the released artifacts from Maven Central into new Spring Boo
 | With the JPA adapter but no `spring-boot-starter-data-jpa`, startup fails with "required a bean of type `SigningKeyStore`" | The adapter switched itself off without JPA | Add `spring-boot-starter-data-jpa` |
 | With the JPA adapter but no Flyway, startup fails with `relation "auth_signing_keys" does not exist` | The auth tables are created by Flyway, which was optional | Add `flyway-core` and `flyway-database-postgresql` |
 | With the Mongo adapter but no Spring Data MongoDB, the same `SigningKeyStore` failure | Same as the JPA case | Add `spring-boot-starter-data-mongodb` |
+| The JPA adapter's tables could only be created on PostgreSQL | The migrations used PostgreSQL-only types | Use PostgreSQL |
+| The Mongo adapter failed on MongoDB-compatible databases without collations, partial or TTL indexes | It used those index options unconditionally | Use MongoDB |
 | The missing-owner error names `OWNER_EMAIL` / `OWNER_PASSWORD`, which nothing reads | Wrong text in the message | Use `TSK_AUTH_BOOTSTRAP_OWNER_EMAIL` / `TSK_AUTH_BOOTSTRAP_OWNER_PASSWORD`, or `${OWNER_EMAIL}` in your YAML |
 
 **What every application still needs** (by design, in every version):
 
-- **A storage adapter** (`auth-adapter-jpa` or `auth-adapter-mongo`) and its database URL. The adapter brings its own
-  Spring Data and Flyway dependencies; you add only the database driver (PostgreSQL for JPA; H2 does not work).
-  Startup stops with a plain message when the adapter is missing, when `spring.datasource.url` or the driver is
-  missing for JPA, when the JPA adapter finds H2 instead of PostgreSQL, or when `spring.data.mongodb.uri` (Spring Boot 4: `spring.mongodb.uri`) is missing for Mongo. The
-  Mongo check can be switched off with `tsk.auth.storage.settings-check.enabled=false`, or replaced with your own
+- **A storage adapter and its database.** `auth-adapter-jpa` for a SQL database or `auth-adapter-mongo` for a
+  MongoDB-compatible one, or your own stores. The adapter brings its own Spring Data and Flyway dependencies; you add
+  only your database's driver (for example `org.postgresql:postgresql` or `com.mysql:mysql-connector-j`) and its URL.
+  Startup stops with a plain message when the adapter, the database URL or the driver is missing. The Mongo check can
+  be switched off with `tsk.auth.storage.settings-check.enabled=false`, or replaced with your own
   `TskStorageSettingsCheck` bean.
+- **SQL databases.** The JPA adapter's migrations are one set of standard SQL. The few column types that differ
+  between databases are chosen from the database it connects to (PostgreSQL, MySQL or MariaDB, H2, and standard SQL
+  for the rest). Override any of them with `tsk.auth.jpa.schema.placeholders.<name>` (`tsk_timestamp`, `tsk_text`,
+  `tsk_now`, `tsk_lower_open`, `tsk_lower_close`), or declare your own `TskSqlSchemaPlaceholders` bean. Flyway support
+  for PostgreSQL, MySQL and H2 comes with the adapter; for another database add its Flyway module
+  (`flyway-database-<name>`).
+- **MongoDB-compatible databases** without collations, partial indexes or TTL indexes (for example FerretDB): set
+  `tsk.auth.adapter.mongo.compatibility: basic`. Lookups still ignore letter case, but the unique indexes on email and
+  username compare it exactly, and the store removes expired state itself instead of a TTL index.
 - **`tsk.auth.jwt.master-secret`**: a stable base64 key (`openssl rand -base64 32`). It encrypts the signing keys.
 - **`tsk.auth.bootstrap.owner.email` and `.password`**: the first administrator. Without them the application
   stops right after "Started ..." with an `OwnerBootstrap` error.
