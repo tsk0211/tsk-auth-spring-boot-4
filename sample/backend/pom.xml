@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>dev.tsk.sample</groupId>
+    <artifactId>tsk-auth-sample</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>tsk-auth Sample App</name>
+    <description>Sample Spring Boot app demonstrating tsk-auth integration</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <tsk-auth.version>2.0.0</tsk-auth.version>
+    </properties>
+
+    <dependencies>
+        <!-- ── tsk-auth: drop-in starter ── -->
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-spring-boot-starter</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+
+        <!-- ── Storage: JPA + Flyway (auto-wires UserStore, SessionStore, etc.) ── -->
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-adapter-jpa</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+
+        <!-- ── Auth providers ── -->
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-provider-credential</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-provider-oauth2</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+        <!-- Social login needs BOTH of these: oauth2 (the login flow) and oidc (reads idp.* and registers the providers,
+             Google included). Without oidc, the app fails to start when no provider is configured. -->
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-provider-oidc</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-provider-totp</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-provider-sms</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-provider-webauthn</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+
+        <!-- ── Email: verification, recovery, invitations, editable templates ── -->
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-mailer</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+
+        <!-- ── Bean Validation: enforces @NotBlank, @Size ... on your custom user fields ── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ── OAuth2 client — auth-provider-oauth2 declares it optional so apps must add it ── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+        </dependency>
+
+        <!-- ── JPA runtime — auth-adapter-jpa declares it optional so apps must add it ── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- ── Flyway — required when flyway.enabled=true ── -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ── Database drivers ── -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- ── App-level web ── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- ── Lombok (only needed if you use it in your own app code) ── -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

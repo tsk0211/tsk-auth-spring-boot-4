@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-downstream</artifactId>
+    <packaging>jar</packaging>
+    <name>TSK Auth — Downstream Security</name>
+    <description>
+        Drop-in security for services behind the API Gateway.
+        Reads X-User-Id / X-User-Global-Roles headers injected by the gateway.
+        No JWT re-validation, no HMAC fallback.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+        <!-- Spring Security's filter chain — GatewayHeaderAuthFilter plugs into it to build the
+             Authentication from trusted gateway headers instead of validating a JWT. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Auto-configuration annotations for this module's own conditional filter wiring. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

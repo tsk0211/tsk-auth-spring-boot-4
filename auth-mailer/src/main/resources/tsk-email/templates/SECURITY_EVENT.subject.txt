@@ -1,0 +1,1 @@
+{{event.title}} on your {{app.name}} account

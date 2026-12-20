@@ -1,0 +1,35 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+*.class
+*.iml
+.flattened-pom.xml
+
+# IDE
+.idea/
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Spring Boot
+*.log
+logs/
+
+.claude
+
+# Environment / secrets
+*.env
+application-local.yml
+application-local.properties
+
+# Archived old documentation (kept locally, never committed)
+/docs-archive-*.zip
+
+# Sample app — postgres data volume (runtime DB state, never commit; keep the folder as a stub)
+sample/docker/postgres/data/*
+!sample/docker/postgres/data/.gitkeep

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-redis-events</artifactId>
+    <name>TSK Auth — Redis Events</name>
+    <description>
+        Redis as the event broker, to try event streaming without running Kafka: auth lifecycle events go to a
+        Redis Stream (tsk.auth.redis.events.mode=stream, the default) or a Redis Pub/Sub channel (mode=pubsub), and are
+        read back for anything that handles them (such as auth-notifications). Enabled via
+        tsk.auth.redis.events.enabled=true. Built on auth-events, the same interfaces as the Kafka and RabbitMQ modules.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-events</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- Redis — optional so the consuming app adds it explicitly -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Auto-configuration annotations for this module's conditional wiring. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

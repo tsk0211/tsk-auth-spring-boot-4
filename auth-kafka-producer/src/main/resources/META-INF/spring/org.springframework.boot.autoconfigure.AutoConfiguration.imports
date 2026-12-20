@@ -1,0 +1,2 @@
+dev.tsk.auth.kafka.KafkaProducerAutoConfiguration
+dev.tsk.auth.kafka.KafkaConsumerAutoConfiguration

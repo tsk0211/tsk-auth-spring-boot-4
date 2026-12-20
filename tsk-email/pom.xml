@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Standalone library: it inherits the parent's build settings and versions, but knows nothing about
+        authentication and does not depend on any tsk-auth module. auth-mailer depends on it.
+    -->
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>tsk-email</artifactId>
+
+    <name>TSK Email</name>
+    <description>
+        Reusable email library: message model, SMTP transport behind an interface, a bounded
+        fire-and-forget queue, editable placeholder templates and built-in header-injection and
+        logging safety rules. No dependency on tsk-auth.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- Turns the objects you pass (e.g. a User) into the key/value tree that {{user.name}} reads. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+        <!-- Auto-configuration + properties -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+        <!-- JavaMailSender for the SMTP transport. Optional: only needed when tsk.email.provider=smtp. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Ships the outbox store contract test so tsk-auth's JPA, MongoDB and Redis stores run the same checks. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals><goal>test-jar</goal></goals>
+                        <configuration>
+                            <includes><include>dev/tsk/email/outbox/testing/**</include></includes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

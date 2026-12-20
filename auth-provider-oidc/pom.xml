@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-provider-oidc</artifactId>
+    <name>TSK Auth — Provider: OIDC</name>
+    <description>
+        Generic OpenID Connect provider template.
+        Any OIDC provider (Cognito, Okta, Azure AD, company SSO) registered
+        via discovery URL — no code required.
+    </description>
+
+    <dependencies>
+        <!-- SLF4J — declared directly; optional deps don't carry transitives -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+        <!-- Provides ClientRegistrations.fromOidcIssuerLocation(...), which this module's
+             registrar uses to build a provider's registration from just a discovery URL. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Auto-configuration annotations for this module's provider registration. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- IDE autocomplete for this module's properties in a consuming app. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Spring's discovery client reads each provider's OpenID configuration document as JSON. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-provider-m2m</artifactId>
+    <name>TSK Auth — Provider: M2M</name>
+    <description>
+        Machine-to-machine authentication.
+        API Keys: per-request SHA-256 validation, fast path.
+        OAuth2 Client Credentials: standard grant for service accounts.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-token</artifactId>
+        </dependency>
+        <!-- Needed for the /oauth/token client-credentials endpoint and API-key auth filter. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- @Authorize for the OAuth-client admin endpoints. The aspect that enforces it is always registered by
+             auth-spring's auto-configuration (fail-closed when no policy storage exists). -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-spring</artifactId>
+        </dependency>
+        <!-- Request-body validation for the API-key / OAuth-client endpoints (see ISSUE-09). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!-- Auto-configuration annotations for this module's provider bean registration. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- IDE autocomplete for this module's properties in a consuming app. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

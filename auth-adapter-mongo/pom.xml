@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-adapter-mongo</artifactId>
+    <name>TSK Auth — Adapter: Mongo</name>
+    <description>
+        MongoDB implementations of every auth persistence port — the NoSQL counterpart to
+        auth-adapter-jpa: UserStore, CredentialStore, SessionStore, SigningKeyStore, ApiKeyStore,
+        OAuth2ClientStore, AuthStateStore, RolePermissionPort, RelationshipPort, PolicyPort and
+        NotificationPort. Auto-activates when Spring Data MongoDB is on the classpath (and
+        auth-adapter-jpa / the JPA-backed notification store back off automatically, since they
+        check for MongoTemplate's absence). Creates its own indexes and seeds the built-in roles
+        at startup — there is no Flyway equivalent for Mongo.
+    </description>
+
+    <dependencies>
+        <!-- Optional: payment stores, active when tsk-payments is present. -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>tsk-payments</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Optional: the email outbox store, the default when tsk-email is present (tsk.email.outbox.store unset, auto or mongo). -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>tsk-email</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>tsk-email</artifactId>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+        <!-- The actual MongoDB client/template this adapter implements NotificationPort against. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-mongodb</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Auto-configuration annotations for this adapter's conditional-on-Mongo activation. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- AuthState is stored as a JSON string (same shape as the Redis/JDBC state stores). -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- IDE autocomplete for this adapter's properties in a consuming app. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Instant support for the AuthState JSON round trip in tests (a real app gets it from Spring Boot's ObjectMapper). -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Real, in-process MongoDB for tests — not managed by the Spring Boot BOM; its version
+             is pinned in the parent pom (test-scope only, never shipped to a consuming app). -->
+        <dependency>
+            <groupId>de.flapdoodle.embed</groupId>
+            <artifactId>de.flapdoodle.embed.mongo.spring3x</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-data-mongodb-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

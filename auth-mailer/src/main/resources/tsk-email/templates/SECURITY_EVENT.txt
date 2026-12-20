@@ -1,0 +1,10 @@
+Hi{{#if user.name}} {{user.name}}{{/if}},
+
+{{event.description}}
+
+{{#if event.time}}When: {{event.time}}
+{{/if}}{{#if event.device}}Device: {{event.device}}
+{{/if}}{{#if event.location}}Near: {{event.location}}
+{{/if}}{{#if event.ip}}IP address: {{event.ip}}
+{{/if}}
+If you do not recognise this, change your password and review your account.

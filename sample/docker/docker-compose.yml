@@ -1,0 +1,125 @@
+# The whole sample in Docker:  cp .env.example .env  (fill it in)  &&  docker compose up --build
+#
+#   browser ──► frontend :4200 ──proxy──► gateway :8090 ──► backend (auth service) :8080
+#                                                      └──► agent-service :8081
+#                                          all three use ──► postgres
+#
+# Only the frontend (4200) and the gateway (8090) are published. The agent service TRUSTS the identity headers the
+# gateway adds, so it must never be reachable except through the gateway: that is why its port is not published.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sampledb
+      POSTGRES_USER: sample
+      POSTGRES_PASSWORD: sample
+    ports:
+      # Published on 5433 so it does not clash with a PostgreSQL on 5432. Inter-container traffic is unaffected.
+      - "5433:5432"
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sample -d sampledb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Builds every tsk-auth module from source and installs it into a Maven repository the service builds copy from.
+  tsk-auth-base:
+    build:
+      context: ../../
+      dockerfile: sample/docker/tsk-auth-base.Dockerfile
+    image: tsk-auth-base:latest
+
+  # The auth service. It goes first: it creates the auth tables that the agent service also uses.
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    image: tsk-auth-sample-backend:latest
+    expose:
+      - "8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sampledb
+      SPRING_DATASOURCE_USERNAME: sample
+      SPRING_DATASOURCE_PASSWORD: sample
+      TSK_MASTER_SECRET: ${TSK_MASTER_SECRET:?Set TSK_MASTER_SECRET in .env (openssl rand -base64 32) and keep it for the life of the database}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?Set OWNER_PASSWORD in .env}
+      OWNER_EMAIL: ${OWNER_EMAIL:-owner@sample.test}
+      IDP_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      IDP_GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:4200}
+      GATEWAY_BASE_URL: ${GATEWAY_BASE_URL:-http://localhost:4200}
+      WEBAUTHN_ORIGIN: ${APP_BASE_URL:-http://localhost:4200}
+      # Sample only: lets you read SMS codes and emails at GET /dev/outbox. Never in production.
+      DEV_OUTBOX_ENABLED: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      tsk-auth-base:
+        condition: service_completed_successfully
+
+  # A service behind the gateway: trusts the gateway's identity headers and protects its own data with @Authorize.
+  agent-service:
+    build:
+      context: ../agent-service
+      dockerfile: Dockerfile
+    image: tsk-auth-sample-agent:latest
+    expose:
+      - "8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sampledb
+      SPRING_DATASOURCE_USERNAME: sample
+      SPRING_DATASOURCE_PASSWORD: sample
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+      tsk-auth-base:
+        condition: service_completed_successfully
+
+  # Validates tokens and routes: /v1/auth, /dev and the OAuth paths to the backend, /api to the agent service.
+  gateway:
+    build:
+      context: ../gateway
+      dockerfile: Dockerfile
+    image: tsk-auth-sample-gateway:latest
+    ports:
+      - "8090:8090"
+    environment:
+      TSK_AUTH_GATEWAY_JWKS_URL: http://backend:8080/.well-known/jwks.json
+      BACKEND_URL: http://backend:8080
+      AGENT_SERVICE_URL: http://agent-service:8081
+    depends_on:
+      backend:
+        condition: service_healthy
+      agent-service:
+        condition: service_healthy
+      tsk-auth-base:
+        condition: service_completed_successfully
+
+  # The Angular console. nginx serves it and proxies the API paths to the gateway, so the browser sees ONE origin
+  # (no CORS, and the CSRF header and cookies just work).
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    depends_on:
+      gateway:
+        condition: service_started

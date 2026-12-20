@@ -1,0 +1,10 @@
+Hi{{#if user.name}} {{user.name}}{{/if}},
+
+A sign-in token for your {{app.name}} account was used twice, which can mean it was stolen. We ended that session.
+
+{{#if event.time}}When: {{event.time}}
+{{/if}}{{#if event.device}}Device: {{event.device}}
+{{/if}}{{#if event.location}}Near: {{event.location}}
+{{/if}}{{#if event.ip}}IP address: {{event.ip}}
+{{/if}}
+Sign in again and change your password to be safe.

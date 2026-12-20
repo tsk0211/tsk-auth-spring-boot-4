@@ -1,0 +1,7 @@
+Hi,
+
+Use this link to sign in to {{app.name}}:
+
+{{link}}
+
+If you did not ask for this, ignore this email.

@@ -1,0 +1,7 @@
+Hi{{#if user.name}} {{user.name}}{{/if}},
+
+Your {{app.name}} account is registered and ready to use. You can now use all the features {{app.name}} provides.
+
+{{#if loginUrl}}Open {{app.name}}: {{loginUrl}}
+
+{{/if}}Welcome aboard!

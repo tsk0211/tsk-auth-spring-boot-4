@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-spring</artifactId>
+    <packaging>jar</packaging>
+    <name>TSK Auth — Spring Annotations</name>
+    <description>
+        Spring-specific glue for the RBAC+ReBAC+ABAC policy engine: classpath discovery of
+        @AuthResource-annotated consumer entities, the @Authorize method-security annotation and
+        its AOP aspect, and the default PolicyEngine/rule-chain bean wiring. Depends only on
+        auth-core + Spring AOP/context — never on auth-autoconfigure, so it stays consumable on
+        its own by an app that wants annotation-based checks without the rest of the security
+        chain.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+        <!-- Auto-configuration annotations for AuthResourceScanner/PolicyEngine bean wiring. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- BeanFactoryPostProcessor (AuthResourceScanner) + classpath scanning support. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- @Aspect/@Around support for AuthorizeAspect. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-aop</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- SecurityContextHolder/Authentication — AuthorizeAspect reads the current principal
+             from it to build the AuthorizationContext. -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

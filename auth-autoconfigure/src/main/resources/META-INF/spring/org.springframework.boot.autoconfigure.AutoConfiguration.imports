@@ -1,0 +1,6 @@
+dev.tsk.auth.autoconfigure.crypto.password.PasswordEncoderAutoConfiguration
+dev.tsk.auth.autoconfigure.crypto.password.PasswordPolicyAutoConfiguration
+dev.tsk.auth.autoconfigure.AuthAutoConfiguration
+dev.tsk.auth.autoconfigure.AuthSecurityAutoConfiguration
+dev.tsk.auth.autoconfigure.MfaAutoConfiguration
+dev.tsk.auth.autoconfigure.bloom.UsernameFilterAutoConfiguration

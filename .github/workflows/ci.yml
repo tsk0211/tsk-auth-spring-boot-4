@@ -1,0 +1,78 @@
+name: CI
+
+# Builds every module and runs every test, including the Mongo, PostgreSQL and Redis ones, against real servers
+# started as service containers. Runs on pull requests and on pushes to the long-lived branches only, to keep
+# Actions minutes low; a doc-only change does not start it.
+on:
+  pull_request:
+    paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
+  push:
+    branches: [dev, main, 'release/**']
+    paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mongo:
+        image: mongo:7.0
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tsk
+          POSTGRES_PASSWORD: tsk
+          POSTGRES_DB: tsk_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tsk -d tsk_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+
+    env:
+      # The Mongo tests use this server instead of downloading an embedded one (database name must contain "test").
+      TSK_TEST_MONGO_URI: mongodb://localhost:27017/tsk_test
+      # PostgresMigrationsTest runs every Flyway migration here and validates the entities against the result.
+      TSK_TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/tsk_test
+      TSK_TEST_POSTGRES_USER: tsk
+      TSK_TEST_POSTGRES_PASSWORD: tsk
+      # With this set, the Redis tests fail instead of skipping when Redis is missing.
+      TSK_TEST_REDIS_HOST: localhost
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Build and test
+        run: mvn -B -ntp verify
+
+      - name: Keep the test reports of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: '**/target/surefire-reports/'
+          retention-days: 7

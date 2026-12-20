@@ -1,0 +1,10 @@
+Hi{{#if user.name}} {{user.name}}{{/if}},
+
+Your {{app.name}} account was temporarily locked after too many failed sign-in attempts.
+
+{{#if event.time}}When: {{event.time}}
+{{/if}}{{#if event.device}}Device: {{event.device}}
+{{/if}}{{#if event.location}}Near: {{event.location}}
+{{/if}}{{#if event.ip}}IP address: {{event.ip}}
+{{/if}}
+If this was you, wait a little and try again. If it was not, someone may be guessing your password: choose a new one when you can sign in.

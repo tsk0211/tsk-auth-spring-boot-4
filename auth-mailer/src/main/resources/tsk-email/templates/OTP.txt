@@ -1,0 +1,5 @@
+Hi,
+
+Your {{app.name}} code is: {{code}}
+
+If you did not ask for this, ignore this email.

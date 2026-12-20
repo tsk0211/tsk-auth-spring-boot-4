@@ -1,0 +1,2 @@
+dev.tsk.auth.adapter.mongo.MongoAdapterAutoConfiguration
+dev.tsk.auth.adapter.mongo.MongoScanAutoConfiguration

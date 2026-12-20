@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>dev.tsk.sample</groupId>
+    <artifactId>tsk-auth-sample-agent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>tsk-auth Sample Agent Service</name>
+    <description>
+        The "business" service of the sample. It sits behind the gateway, trusts the identity the gateway
+        injects (auth-downstream), and protects its own data with @Authorize, roles and relationships.
+        It is NOT part of the tsk-auth reactor: it consumes the library from the local Maven repository,
+        exactly like your own application would.
+    </description>
+
+    <properties>
+        <java.version>21</java.version>
+        <tsk-auth.version>2.0.0</tsk-auth.version>
+    </properties>
+
+    <dependencies>
+        <!-- Identity from the gateway headers (X-User-Id, X-User-Global-Roles). No JWT validation here. -->
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-downstream</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+
+        <!-- @Authorize, @AuthResource, the policy engine wiring -->
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-spring</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-core</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+
+        <!-- Storage for roles and relationships (the same database as the auth service) -->
+        <dependency>
+            <groupId>store.kulkarni.tsk</groupId>
+            <artifactId>auth-adapter-jpa</artifactId>
+            <version>${tsk-auth.version}</version>
+        </dependency>
+
+        <!-- The aspect that implements @Authorize needs the AspectJ weaver at runtime -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- auth-downstream does not bring Spring Security with it: add it yourself. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!-- @Authorize reads the method's parameter NAMES at runtime (resourceParam = "id"). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

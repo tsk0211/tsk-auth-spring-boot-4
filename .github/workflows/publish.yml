@@ -1,0 +1,56 @@
+name: Publish to Maven Central
+
+# Signs every module and uploads it to the Central Portal (central.sonatype.com) under store.kulkarni.tsk.
+# The upload stops at "validated": nothing goes public until you press Publish in the portal, and a version that is
+# published there can never be deleted or replaced.
+#
+# Runs on a vX.Y.Z tag that matches the version in pom.xml (the revision property), or by hand.
+#
+# Repository secrets it needs (Settings > Secrets and variables > Actions):
+#   MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD  the user token generated in the Central Portal (not your login)
+#   MAVEN_GPG_PRIVATE_KEY                           the armored private key: gpg --armor --export-secret-keys <id>
+#   MAVEN_GPG_PASSPHRASE                            its passphrase
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          server-id: central
+          server-username: MAVEN_CENTRAL_USERNAME
+          server-password: MAVEN_CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+          cache: maven
+
+      # A release must carry a real version that matches its tag.
+      - name: Check the version
+        run: |
+          version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "pom.xml version: $version"
+          case "$version" in
+            *-SNAPSHOT) echo "::error::pom.xml is at $version; set a release version before publishing." ; exit 1 ;;
+          esac
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pom.xml version $version (expected v$version)."
+            exit 1
+          fi
+
+      - name: Build, sign and upload
+        run: mvn -B -ntp -P release deploy -DskipTests
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}

@@ -1,0 +1,10 @@
+Hi{{#if user.name}} {{user.name}}{{/if}},
+
+Two-factor authentication was just removed from your {{app.name}} account, so signing in is now less protected.
+
+{{#if event.time}}When: {{event.time}}
+{{/if}}{{#if event.device}}Device: {{event.device}}
+{{/if}}{{#if event.location}}Near: {{event.location}}
+{{/if}}{{#if event.ip}}IP address: {{event.ip}}
+{{/if}}
+If you did not do this, your account may be at risk: secure it now.

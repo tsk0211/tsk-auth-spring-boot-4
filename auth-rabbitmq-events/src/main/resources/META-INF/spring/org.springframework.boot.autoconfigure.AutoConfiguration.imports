@@ -1,0 +1,2 @@
+dev.tsk.auth.rabbitmq.events.RabbitEventsAutoConfiguration
+dev.tsk.auth.rabbitmq.events.RabbitEventsConsumerAutoConfiguration

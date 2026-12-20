@@ -1,0 +1,10 @@
+Hi{{#if user.name}} {{user.name}}{{/if}},
+
+Two-factor authentication was just turned on for your {{app.name}} account.
+
+{{#if event.time}}When: {{event.time}}
+{{/if}}{{#if event.device}}Device: {{event.device}}
+{{/if}}{{#if event.location}}Near: {{event.location}}
+{{/if}}{{#if event.ip}}IP address: {{event.ip}}
+{{/if}}
+If you did not do this, secure your account now.

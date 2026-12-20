@@ -1,0 +1,5 @@
+dev.tsk.auth.subscription.SubscriptionAutoConfiguration
+dev.tsk.auth.subscription.SubscriptionStoreAutoConfiguration
+dev.tsk.auth.subscription.SubscriptionFeaturesAutoConfiguration
+dev.tsk.auth.subscription.SubscriptionWebConfiguration
+dev.tsk.auth.subscription.payments.PlanPaymentsConfiguration

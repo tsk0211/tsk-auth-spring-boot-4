@@ -1,0 +1,131 @@
+# The auth service of the sample: tsk-auth's starter plus a custom user, all providers, and a dev outbox.
+# Required environment (see sample/.env.example):  TSK_MASTER_SECRET  and  OWNER_PASSWORD.
+
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    # PostgreSQL only: the auth schema uses PostgreSQL types and does not run on H2.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/sampledb}
+    username: ${SPRING_DATASOURCE_USERNAME:sample}
+    password: ${SPRING_DATASOURCE_PASSWORD:sample}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none        # Flyway owns the schema (the library's own Flyway, plus SampleFlywayConfig)
+    properties:
+      # The library validates your custom fields itself at sign-up and on PATCH. Hibernate would validate the entity
+      # AGAIN at persist time, and users that do not come through sign-up (the bootstrap owner, social login) have no
+      # displayName, so their insert would fail. Switch Hibernate's check off, or make the field optional in the entity.
+      jakarta.persistence.validation.mode: none
+  flyway:
+    enabled: false          # migrations run from SampleFlywayConfig; see the comment there
+
+# ── tsk-auth ────────────────────────────────────────────────────────────────────
+tsk:
+  auth:
+    # The browser-visible base URL of the API. Social login providers redirect the browser back to
+    # <this>/login/oauth2/code/<id>, so register exactly that. With the UI's dev proxy this is the UI origin.
+    api-gateway-url: ${GATEWAY_BASE_URL:http://localhost:4200}
+
+    jwt:
+      master-secret: ${TSK_MASTER_SECRET}      # required. openssl rand -base64 32. Same value on every run.
+      access-expiry-ms: 300000                 # 5 minutes
+      refresh-expiry-ms: 604800000             # 7 days ("remember me")
+      refresh-expiry-short-ms: 14400000        # 4 hours
+
+    bootstrap:
+      owner:                                   # required: the first administrator, created at startup
+        email: ${OWNER_EMAIL:owner@sample.test}
+        password: ${OWNER_PASSWORD}
+
+    registration:
+      # example.com and *.test are refused by default. Allowed here so you can sign up as ana@example.com.
+      allow-reserved-email-domains: ${ALLOW_RESERVED_EMAIL_DOMAINS:true}
+      # The library limits sign-ups per client address (default 20 an hour). The test suite creates dozens of users from
+      # one address, so the sample raises it; set it to what your site needs, or 0 to switch it off.
+      max-per-ip: ${SIGNUP_MAX_PER_IP:100000}
+
+    audit:
+      # The audit trail is on by default (tsk.auth.audit.enabled=false makes the library transparent again). Retention, which keeps
+      # the last N months in the database and moves older months out as encrypted, signed archive files, is OFF by default and the
+      # start-up log warns that the table keeps growing. Guide, chapter 8.
+      retention:
+        enabled: false
+
+    # The gateway owns CORS in this topology; two owners cause duplicate Access-Control headers.
+    cors:
+      enabled: false
+
+    cookie:
+      secure: ${COOKIE_SECURE:false}           # false only because the demo runs on plain http
+      same-site: Lax
+
+    # ── Your own user class (SampleUser). Found automatically: it is the only class extending JpaBaseUser. ──
+    user:
+      custom-fields: true
+      read-only-fields:                        # shown in the profile, but a client cannot change them
+        - companyId
+      unknown-fields: ignore                   # change to "reject" to answer 400 for unknown or protected fields
+
+    providers:
+      credential:
+        enabled: true
+        allow-pin-login: true
+      mfa:
+        totp:
+          enabled: true
+          issuer: "tsk-auth sample"
+        sms:
+          enabled: true                        # needs an SmsSender bean: CapturingSmsSender here
+        webauthn:
+          enabled: true
+          rp-id: ${WEBAUTHN_RP_ID:localhost}
+          rp-name: "tsk-auth sample"
+          origins:                             # a key only works on these exact origins
+            - ${WEBAUTHN_ORIGIN:http://localhost:4200}
+      oauth2:
+        redirect-base-url: ${APP_BASE_URL:http://localhost:4200}
+
+    email-verification:
+      required: SOFT                           # OFF, SOFT (verify but do not block) or HARD
+      mode: BOTH
+      url-base: ${APP_BASE_URL:http://localhost:4200}
+    forgot-password:
+      reset-url-base: ${APP_BASE_URL:http://localhost:4200}
+    email:
+      # With a real email provider the mailer insists that non-critical emails carry a way to opt out. A real app sets
+      # unsubscribe.page-url to the frontend page that POSTs the token to /v1/auth/notifications/optouts. The sample
+      # has no such page, so it sends only the "manage preferences" hint instead.
+      unsubscribe:
+        enabled: false
+
+  email:
+    # NONE drops every email AND switches the verification features off (they answer 503). Any other value turns them
+    # on. SMTP is selected here; in this sample CapturingEmailSender replaces the transport, so mail lands in
+    # GET /dev/outbox. For real delivery set sample.dev-outbox.enabled=false and configure spring.mail.* (host, port,
+    # username, password).
+    provider: SMTP
+    from-address: no-reply@sample.test
+    from-name: tsk-auth sample
+
+# Social login, only when you provide credentials (register <api-gateway-url>/login/oauth2/code/google):
+#   IDP_GOOGLE_CLIENT_ID and IDP_GOOGLE_CLIENT_SECRET in the environment.
+# No provider is enabled otherwise, and GET /v1/auth/providers says so.
+
+# ── Sample only ────────────────────────────────────────────────────────────────
+sample:
+  dev-outbox:
+    enabled: ${DEV_OUTBOX_ENABLED:true}        # SMS codes and emails readable at GET /dev/outbox. NEVER in production.
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

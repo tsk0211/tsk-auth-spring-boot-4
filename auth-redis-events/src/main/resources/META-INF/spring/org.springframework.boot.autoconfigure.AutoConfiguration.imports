@@ -1,0 +1,2 @@
+dev.tsk.auth.redis.events.RedisEventsAutoConfiguration
+dev.tsk.auth.redis.events.RedisEventsConsumerAutoConfiguration

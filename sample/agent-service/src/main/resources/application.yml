@@ -1,0 +1,26 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: agent-service
+  datasource:
+    # The same database as the auth service: roles and relationships live there.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/sampledb}
+    username: ${SPRING_DATASOURCE_USERNAME:sample}
+    password: ${SPRING_DATASOURCE_PASSWORD:sample}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none        # Flyway owns the schema
+  flyway:
+    enabled: false          # migrations run from AgentFlywayConfig (see that class for why)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

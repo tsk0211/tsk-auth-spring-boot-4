@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-gateway</artifactId>
+    <name>TSK Auth — Gateway Integration</name>
+    <description>
+        Drop-in Spring Cloud Gateway filter that validates tsk-auth JWTs and injects
+        X-User-Id / X-User-Global-Roles headers into downstream requests.
+
+        Usage: add this module as a dependency. Configure the JWKS endpoint or supply
+        a KeyProvider bean. The TskAuthJwt filter auto-registers and is available in
+        gateway route definitions:
+
+            filters:
+              - TskAuthJwt
+
+        Config prefix: tsk.auth.gateway
+    </description>
+
+    <dependencies>
+        <!-- SLF4J — declared directly; optional deps don't carry transitives -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- Core interfaces only — no Spring dependency pulled in -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+
+        <!-- JWT validation via RSA public keys -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-token</artifactId>
+        </dependency>
+
+        <!-- jjwt — needed at runtime for JwtTokenService -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Spring Cloud Gateway — reactive, optional so this module compiles without it -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Auto-configuration support -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Jackson for JWKS JSON parsing — always present in Spring Boot WebFlux apps -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-subscription</artifactId>
+    <name>TSK Auth — Subscription Service</name>
+    <description>
+        Loads subscription plan definitions from a URI (HTTP/FTP),
+        caches them for 24 hours, and provides per-user subscription validation.
+        Enabled via tsk.auth.subscription.enabled=true. With plans-source=store, plans live in the database
+        (JDBC table or the Mongo adapter's collections), admins manage them at runtime, and enforcement
+        can be switched between off, warn and enforce.
+    </description>
+
+    <dependencies>
+        <!-- SLF4J — declared directly; optional deps don't carry transitives -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- Jackson JSR310 — declared directly; optional deps don't carry transitives -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Auto-configuration annotations for this module's conditional-on-enabled activation. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- @Authorize on the admin endpoints. -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-spring</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- The admin endpoints (store mode). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- JDBC: plan and subscription tables (store mode). Without it the Mongo adapter's collections are used. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- tsk-payments — optional; the plan bridge loads only when an app adds it -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>tsk-payments</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- IDE autocomplete for tsk.auth.subscription.* properties in a consuming app. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

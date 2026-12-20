@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-06-05T00:00:00Z",
+  "plans": [
+    {"id": "free", "name": "Free", "tier": "FREE", "maxUsers": 1, "maxSessions": 2, "maxApiKeys": 0,
+     "features": ["password_auth"], "rateLimitRpm": 100, "storageMb": 512, "support": "community"}
+  ]
+}

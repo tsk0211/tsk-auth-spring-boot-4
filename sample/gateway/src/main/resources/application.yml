@@ -1,0 +1,58 @@
+# The gateway: the one entry point for browsers. It validates tokens and routes to the services behind it.
+server:
+  port: 8090
+
+tsk:
+  auth:
+    gateway:
+      jwks-url: ${TSK_AUTH_GATEWAY_JWKS_URL:http://localhost:8080/.well-known/jwks.json}   # where to fetch the public keys
+      jwks-cache-seconds: 300
+      user-id-header: X-User-Id                       # injected into every downstream request
+      user-global-roles-header: X-User-Global-Roles   # comma-separated, GLOBAL-scope roles only
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        # The auth service: login, sign-up, sessions, accounts, keys, social login. No token needed at the gateway
+        # (the auth service protects its own paths).
+        - id: auth-flow
+          uri: ${BACKEND_URL:http://localhost:8080}
+          predicates:
+            - Path=/v1/auth/**, /.well-known/**, /oauth/token, /login/oauth2/**, /oauth2/**
+
+        # Sample only: SMS codes and emails captured by the auth service (never in production).
+        - id: dev-outbox
+          uri: ${BACKEND_URL:http://localhost:8080}
+          predicates:
+            - Path=/dev/**
+
+        # The sample's own application endpoints (workspaces), served by the same process as the auth service. The gateway
+        # checks the token; the endpoints themselves audit what is done (see WorkspaceController).
+        - id: app-workspaces
+          uri: ${BACKEND_URL:http://localhost:8080}
+          predicates:
+            - Path=/app/**
+          filters:
+            - TskAuthJwt
+
+        # A public route of the business service: no token. Put specific public routes BEFORE the protected ones.
+        - id: agents-public
+          uri: ${AGENT_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/public/**
+
+        # Everything else under /api needs a valid token. The filter validates it, removes any X-User-Id the client
+        # sent, and adds the real one.
+        - id: agents-protected
+          uri: ${AGENT_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/**
+          filters:
+            - TskAuthJwt
+  cloud.discovery.enabled: false
+
+logging:
+  level:
+    dev.tsk.auth.gateway: INFO
+    org.springframework.cloud.gateway: INFO

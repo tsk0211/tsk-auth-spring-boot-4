@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-cache</artifactId>
+    <packaging>jar</packaging>
+    <name>TSK Auth — Policy Engine Cache</name>
+    <description>
+        Optional, additive Redis-backed decorators for RolePermissionPort/RelationshipPort, plus
+        write-invalidation, so the policy engine doesn't re-query persistence on every request.
+        Kept out of auth-spring-boot-starter's default dependencies — add it explicitly to opt in.
+    </description>
+
+    <dependencies>
+        <!-- Optional: the email outbox store, active with tsk.email.outbox.store=redis. -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>tsk-email</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>tsk-email</artifactId>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+        <!-- Auto-configuration annotations for this module's opt-in Redis decorator beans. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- The actual cache backing store — this whole module exists to wrap Redis around
+             RolePermissionPort/RelationshipPort. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

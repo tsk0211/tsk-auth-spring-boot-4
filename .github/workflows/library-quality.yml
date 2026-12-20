@@ -1,0 +1,108 @@
+name: Library quality scan
+
+# Runs a fresh SonarQube Community scan of the tsk-auth library (every auth-* module and tsk-email) with JaCoCo
+# coverage, inside the runner: SonarQube starts as a throwaway container, so no account or token is needed. The
+# result is turned into library-quality.json, the file TSK Generic Auth's "Code quality" page shows, and uploaded
+# with the raw SonarQube answers. Manual runs only, plus pull requests that change this workflow or its script.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/library-quality.yml', '.github/scripts/sonar_quality.py']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    services:
+      mongo:
+        image: mongo:7.0
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tsk
+          POSTGRES_PASSWORD: tsk
+          POSTGRES_DB: tsk_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tsk -d tsk_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+
+    env:
+      TSK_TEST_MONGO_URI: mongodb://localhost:27017/tsk_test
+      TSK_TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/tsk_test
+      TSK_TEST_POSTGRES_USER: tsk
+      TSK_TEST_POSTGRES_PASSWORD: tsk
+      TSK_TEST_REDIS_HOST: localhost
+      SONAR_URL: http://localhost:9000
+      JACOCO: org.jacoco:jacoco-maven-plugin:0.8.13
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Start SonarQube Community
+        run: |
+          sudo sysctl -w vm.max_map_count=262144
+          docker run -d --name sonar -p 9000:9000 sonarqube:community
+          for i in $(seq 1 90); do
+            status=$(curl -s "$SONAR_URL/api/system/status" | python3 -c 'import sys,json; print(json.load(sys.stdin)["status"])' 2>/dev/null || true)
+            [ "$status" = "UP" ] && break
+            sleep 5
+          done
+          [ "$status" = "UP" ] || { docker logs sonar | tail -50; exit 1; }
+          curl -s -u admin:admin -X POST "$SONAR_URL/api/users/change_password" \
+            --data-urlencode login=admin --data-urlencode previousPassword=admin --data-urlencode password=ScanOnly-2026-ci
+          token=$(curl -s -u admin:ScanOnly-2026-ci -X POST "$SONAR_URL/api/user_tokens/generate" \
+            --data-urlencode name=ci --data-urlencode type=GLOBAL_ANALYSIS_TOKEN \
+            | python3 -c 'import sys,json; print(json.load(sys.stdin)["token"])')
+          echo "::add-mask::$token"
+          echo "SONAR_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Build, test and measure coverage
+        run: mvn -B -ntp $JACOCO:prepare-agent verify $JACOCO:report -Dmaven.test.failure.ignore=true
+
+      - name: Send the analysis to SonarQube
+        run: >-
+          mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar
+          -Dsonar.host.url=$SONAR_URL -Dsonar.token=$SONAR_TOKEN -Dsonar.projectKey=tsk-auth
+          -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=900
+          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+        continue-on-error: true
+
+      - name: Write library-quality.json
+        run: |
+          mkdir -p quality
+          python3 -I .github/scripts/sonar_quality.py "$SONAR_URL" admin:ScanOnly-2026-ci tsk-auth \
+            "${{ github.event.pull_request.head.sha || github.sha }}" quality
+          cat quality/library-quality.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: library-quality
+          path: |
+            quality/
+            **/target/site/jacoco/jacoco.xml
+          retention-days: 30

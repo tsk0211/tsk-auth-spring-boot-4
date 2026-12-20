@@ -1,0 +1,3 @@
+dev.tsk.auth.adapter.jpa.JpaEntityScanAutoConfiguration
+dev.tsk.auth.adapter.jpa.JpaAdapterAutoConfiguration
+dev.tsk.auth.adapter.jpa.JpaIdAssignerFallbackAutoConfiguration

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>store.kulkarni.tsk</groupId>
+        <artifactId>tsk-auth</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>auth-autoconfigure</artifactId>
+    <name>TSK Auth — Autoconfigure</name>
+    <description>Spring Boot auto-configuration. Wires all adapters and providers conditionally.</description>
+
+    <dependencies>
+        <!-- SLF4J — declared directly; optional deps don't carry transitives -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-token</artifactId>
+        </dependency>
+        <!-- @Authorize + AuthorizeAspect — AdminUserController dogfoods it on the relationship-
+             management endpoints instead of hand-written permission checks. -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-spring</artifactId>
+        </dependency>
+        <!-- AOP proxying for AuthorizeAspect (@Authorize) — compile-only, Spring Boot's own
+             spring-boot-starter-aop supplies the runtime weaver a consuming app needs. -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- M2M provider — optional, supplies ApiKeyAuthFilter wired in SecurityAutoConfig -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-provider-m2m</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- TOTP MFA provider — optional, enables TotpSetupController and backup codes -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>auth-provider-totp</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Spring Boot autoconfigure — compile only, consumers bring their own -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- Web starter — provides jakarta.servlet.* for controllers and filters -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <!-- IDE autocomplete for this module's many tsk.auth.* properties in a consuming app. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Jackson 2 — ObjectMapper used in orchestrator, state stores, and geo service.
+             Boot 4 defaults to Jackson 3; spring-boot-jackson2 keeps a Jackson 2 ObjectMapper
+             bean (with java.time support) until tsk-auth moves to Jackson 3. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson2</artifactId>
+        </dependency>
+
+        <!-- Redis — optional, only needed if RedisAuthStateStore is used -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- JDBC — optional, only needed if JdbcAuthStateStore is used -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+
+        <!-- OAuth2 client — optional, only for conditional security chain wiring -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Validation — required, all @RequestBody endpoints need it -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

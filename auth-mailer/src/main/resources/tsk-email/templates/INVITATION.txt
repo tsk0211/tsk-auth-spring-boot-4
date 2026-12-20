@@ -1,0 +1,9 @@
+Hi{{#if user.name}} {{user.name}}{{/if}},
+
+An account was created for you on {{app.name}}. Your administrator will give you a link to accept the invitation. When you open it you will be asked for this code and to choose your password:
+
+{{code}}
+
+{{#if expiry}}The invitation works for {{expiry}}.
+
+{{/if}}If you were not expecting this, ignore this email.
