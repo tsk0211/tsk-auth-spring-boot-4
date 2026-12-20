@@ -49,7 +49,7 @@ Add `auth-gateway` plus `spring-cloud-starter-gateway` (Spring Cloud `2025.0.x` 
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-gateway</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 ```
 
@@ -100,7 +100,7 @@ Add `auth-downstream` to a service that should trust the gateway:
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-downstream</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 ```
 

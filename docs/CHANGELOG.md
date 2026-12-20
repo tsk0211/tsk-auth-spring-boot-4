@@ -3,7 +3,22 @@
 This branch carries the **2.x** line (Spring Boot 4.2). The 1.x line has the same features on
 Spring Boot 3.5.
 
-## 2.0.0 (unreleased)
+## 2.0.1 (2026-12-20)
+
+### Fixed
+- A new application failed to start with `NoClassDefFoundError: org/aspectj/lang/annotation/Pointcut`: the starter
+  now brings AspectJ (`aspectjweaver`), so no extra dependency is needed.
+- `auth-adapter-jpa` now brings Spring Data JPA, Flyway and its PostgreSQL support, and `auth-adapter-mongo` brings
+  Spring Data MongoDB. Before, a missing one switched the adapter off and startup failed with an unclear error.
+- The missing-owner startup error now names the environment variables that work
+  (`TSK_AUTH_BOOTSTRAP_OWNER_EMAIL`, `TSK_AUTH_BOOTSTRAP_OWNER_PASSWORD`).
+- Clear startup errors for storage setup: no storage adapter, the JPA adapter without `spring.datasource.url` or
+  a driver, the JPA adapter on H2, and the Mongo adapter without a connection URI each stop startup with a message that says what to add
+  (`TskStorageFailureAnalyzer`, `TskMongoSettingsCheck`; switch the Mongo check off with
+  `tsk.auth.storage.settings-check.enabled=false`).
+- README and guide: setup notes and known issues, and the quick start installs from Maven Central.
+
+## 2.0.0 (2026-12-20)
 
 ### Changed
 - Maven coordinates: every module, `tsk-email` and `tsk-payments` included, is now published under the group ID

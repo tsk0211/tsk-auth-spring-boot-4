@@ -37,6 +37,13 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+        <!-- AspectJ: auth-spring turns on AspectJ auto-proxying for @Authorize, so the application fails to start
+             without it. auth-spring and auth-autoconfigure keep it optional; the starter is where it is brought in.
+             The version comes from the Spring Boot BOM. -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+        </dependency>
     </dependencies>
 
     <profiles>

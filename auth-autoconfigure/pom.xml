@@ -126,6 +126,12 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <!-- Test only: TskStorageFailureAnalyzerTest uses a real H2 exception. Version from the Spring Boot BOM. -->
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>

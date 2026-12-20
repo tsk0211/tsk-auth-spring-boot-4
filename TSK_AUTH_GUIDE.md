@@ -20,12 +20,7 @@ Repository: [tsk-auth-spring-boot-4](https://github.com/tsk0211/tsk-auth-spring-
 
 You need JDK 21, Maven 3.9+, Docker (for PostgreSQL) and `curl`.
 
-**Get the library** into your local Maven cache:
-
-```bash
-git clone https://github.com/tsk0211/tsk-auth-spring-boot-4.git
-cd tsk-auth-spring-boot-4 && mvn clean install -DskipTests
-```
+**Get the library:** it is on Maven Central, so there is nothing to build.
 
 **Create a project** at <https://start.spring.io> (Maven, Java 21, Spring Boot 4.2.x, with Spring Web and Spring
 Security) and add:
@@ -35,31 +30,28 @@ Security) and add:
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-spring-boot-starter</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 <!-- where users and sessions are stored (use auth-adapter-mongo for MongoDB) -->
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-adapter-jpa</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 <!-- password and PIN login -->
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-provider-credential</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 ```
 
 ```xml
-<!-- storage plumbing for the JPA adapter -->
-<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
-<dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
-<dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId></dependency>
+<!-- the PostgreSQL driver (the JPA adapter brings Spring Data JPA and Flyway itself) -->
 <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
 ```
 
-Do not skip Flyway: the adapter creates its own tables with it. H2 does not work (the schema uses PostgreSQL types).
+The adapter creates its own tables with Flyway. H2 does not work (the schema uses PostgreSQL types).
 
 **Start PostgreSQL:**
 

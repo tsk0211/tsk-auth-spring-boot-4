@@ -24,7 +24,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <tsk-auth.version>2.0.0</tsk-auth.version>
+        <tsk-auth.version>2.0.1</tsk-auth.version>
     </properties>
 
     <dependencies>

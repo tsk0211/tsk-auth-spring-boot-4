@@ -49,7 +49,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-mongodb</artifactId>
-            <optional>true</optional>
         </dependency>
         <!-- Auto-configuration annotations for this adapter's conditional-on-Mongo activation. -->
         <dependency>

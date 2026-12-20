@@ -95,7 +95,7 @@ public class OwnerBootstrap implements ApplicationRunner {
                 "[tsk-auth] OwnerBootstrap: tsk.auth.bootstrap.owner.email and " +
                 "tsk.auth.bootstrap.owner.password are required when security is enabled. " +
                 "Set them in your application properties or via environment variables " +
-                "OWNER_EMAIL / OWNER_PASSWORD.");
+                "TSK_AUTH_BOOTSTRAP_OWNER_EMAIL / TSK_AUTH_BOOTSTRAP_OWNER_PASSWORD.");
         }
 
         // ── Check who currently holds a GLOBAL-scope OWNER relationship ───────────

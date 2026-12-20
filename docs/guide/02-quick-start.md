@@ -13,21 +13,8 @@ This quick start was run end to end against the current code (sign-up, login, pr
 
 ## Step 1 — Get the library
 
-Pick one:
-
-**A. Build it locally** (simplest while you try it out):
-
-```bash
-git clone https://github.com/tsk0211/tsk-auth-spring-boot-4.git
-cd tsk-auth-spring-boot-4
-mvn clean install -DskipTests
-```
-
-This puts every module into your local Maven cache (`~/.m2`) under `store.kulkarni.tsk`. The version is whatever the root
-`pom.xml` says (for example `2.0.0`); use that version in Step 3.
-
-**B. Use Maven Central**, once a release is published there under `store.kulkarni.tsk`: skip this step and add the
-dependencies in Step 3 as they are.
+tsk-auth is on Maven Central under `store.kulkarni.tsk`, so there is nothing to build: go to Step 2.
+(To build from source instead, clone this repository and run `mvn clean install -DskipTests`.)
 
 ## Step 2 — Create a Spring Boot project
 
@@ -43,36 +30,24 @@ In your `pom.xml`, inside `<dependencies>`:
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-spring-boot-starter</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 
 <!-- where users and sessions are stored (use auth-adapter-mongo for MongoDB) -->
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-adapter-jpa</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 
 <!-- password and PIN login -->
 <dependency>
   <groupId>store.kulkarni.tsk</groupId>
   <artifactId>auth-provider-credential</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 
-<!-- storage plumbing: JPA, the schema migrations, and the PostgreSQL driver -->
-<dependency>
-  <groupId>org.springframework.boot</groupId>
-  <artifactId>spring-boot-starter-data-jpa</artifactId>
-</dependency>
-<dependency>
-  <groupId>org.flywaydb</groupId>
-  <artifactId>flyway-core</artifactId>
-</dependency>
-<dependency>
-  <groupId>org.flywaydb</groupId>
-  <artifactId>flyway-database-postgresql</artifactId>
-</dependency>
+<!-- the PostgreSQL driver (the JPA adapter brings Spring Data JPA and Flyway itself) -->
 <dependency>
   <groupId>org.postgresql</groupId>
   <artifactId>postgresql</artifactId>
