@@ -81,6 +81,9 @@ Found by importing the released artifacts from Maven Central into new Spring Boo
 | The Mongo adapter failed on MongoDB-compatible databases without collations, partial or TTL indexes | It used those index options unconditionally | Use MongoDB |
 | The missing-owner error names `OWNER_EMAIL` / `OWNER_PASSWORD`, which nothing reads | Wrong text in the message | Use `TSK_AUTH_BOOTSTRAP_OWNER_EMAIL` / `TSK_AUTH_BOOTSTRAP_OWNER_PASSWORD`, or `${OWNER_EMAIL}` in your YAML |
 
+Still on 2.0.0? [Setting up tsk-auth 2.0.0](docs/workarounds-2.0.0.md) lists every dependency and setting to add,
+with Maven and Gradle lines.
+
 **What every application still needs** (by design, in every version):
 
 - **A storage adapter and its database.** `auth-adapter-jpa` for a SQL database or `auth-adapter-mongo` for a
